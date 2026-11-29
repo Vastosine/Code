@@ -23,28 +23,89 @@ void init() {}
 auto Main(int = 0) {
     szt n, m;
     cin >> n >> m;
-    vector<vll> a(n + 1, vll(n + 1, -INF));
-    vector<vb> match(n + 1, vb(n + 1, 0));
+    szt N = 2 * n + 1;
+    vector<vst> e(N);
+    vst to, cap;
+    vll val(N), slack(n + 1), w;
+    auto addEdge = [&] (szt u, szt v, ll W) {
+        auto add = [&] (szt u, szt v, szt c, ll W) {
+            e[u].push_back(to.size());
+            to.push_back(v);
+            cap.push_back(c);
+            w.push_back(W);
+        };
+        add(u, v, 1, W);
+        add(v, u, 0, W);
+    };
     while (m--) {
         szt u, v;
-        ll w;
-        cin >> u >> v >> w;
-        a[u][v] = w;
-    }
-    vll l(n + 1), r(n + 1);
-    for (szt i = 1; i <= n; i++) {
-        l[i] = *max_element(a[i].begin(), a[i].end());
+        ll x;
+        cin >> u >> v >> x;
+        addEdge(u, v + n, x);
     }
     for (szt s = 1; s <= n; s++) {
-        vst o(1, s), pre(2 * n + 1);
-        for (szt i = 0; i < o.size(); i++) {
-            szt u = o[i], k = 0;
-            if (u > n) u -= n, k = 1;
-            for (szt v = 1; v <= n; v++) {
-                if (k) {
-                    if (a[v][u] == l[v] + r[u] && match[v][u]) {
+        val[s] = -INF;
+        for (szt i : e[s]) {
+            Max(val[s], w[i]);
+        }
+    }
+    vb used(N), vis;
+    vst o, pre(N);
+    for (szt s = 1; s <= n; s++) {
+        auto search = [&] (szt s) {
+            pre[s] = (szt) -1;
+            vis.assign(N, 0);
+            o.assign(1, s);
+            vis[s] = 1;
+            for (szt i = 0; i < o.size(); i++) {
+                szt u = o[i];
+                for (szt j : e[u]) {
+                    if (szt v = to[j]; cap[j] && w[j] == val[u] + val[v] && !vis[v]) {
+                        o.push_back(v);
+                        pre[v] = j;
+                        vis[v] = 1;
+                        if (v > n && !used[v]) return v;
                     }
                 }
+            }
+            return s;
+        };
+        auto aug = [&] (szt v) {
+            used[s] = used[v] = 1;
+            while (s != v) {
+                szt id = pre[v];
+                cap[id]--;
+                cap[id ^ 1]++;
+                v = to[id ^ 1];
+            }
+        };
+        szt v;
+        while ((v = search(s)) == s) {
+            slack.assign(n + 1, INF);
+            for (szt u = 1; u <= n; u++) {
+                if (vis[u]) for (szt i : e[u]) {
+                    szt x = to[i];
+                    Min(slack[x - n], val[u] + val[x] - w[i]);
+                }
+            }
+            ll minus = INF;
+            for (szt i = 1; i <= n; i++) {
+                if (!vis[i + n]) Min(minus, slack[i]);
+            }
+            for (szt i = 1; i <= n * 2; i++) {
+                if (vis[i]) val[i] += minus * (i <= n ? -1 : 1);
+            }
+        }
+        aug(v);
+    }
+    ll ans = 0;
+    for (szt i = 1; i <= n * 2; i++) ans += val[i];
+    cout << ans << "\n";
+    for (szt i = 1; i <= n; i++) {
+        for (szt j : e[i + n]) {
+            if (cap[j]) {
+                cout << to[j] << " ";
+                break;
             }
         }
     }
@@ -57,7 +118,7 @@ int main() {
     // cin >> C;
     for (int c = 0; c < C; c++) {
         [[maybe_unused]] auto ans = Main(c);
-        cout << ans << "\n";
+        // cout << ans << "\n";
         // cout << OUT[ans] << "\n";
         // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
     }
