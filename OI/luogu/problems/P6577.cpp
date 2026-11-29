@@ -23,92 +23,72 @@ void init() {}
 auto Main(int = 0) {
     szt n, m;
     cin >> n >> m;
-    szt N = 2 * n + 1;
-    vector<vst> e(N);
-    vst to, cap;
-    vll val(N), slack(n + 1), w;
-    auto addEdge = [&] (szt u, szt v, ll W) {
-        auto add = [&] (szt u, szt v, szt c, ll W) {
-            e[u].push_back(to.size());
-            to.push_back(v);
-            cap.push_back(c);
-            w.push_back(W);
-        };
-        add(u, v, 1, W);
-        add(v, u, 0, W);
-    };
+    vector<vll> e(n + 1, vll(n + 1, -INF));
+    vb vx, vy;
+    vll lx(n + 1, -INF), ly, slack;
+    vst px, py, pre;
+    assign(n + 1, ly, px, py, pre);
+
     while (m--) {
         szt u, v;
-        ll x;
-        cin >> u >> v >> x;
-        addEdge(u, v + n, x);
+        ll w;
+        cin >> u >> v >> w;
+        e[u][v] = w;
+        Max(lx[u], w);
     }
-    for (szt s = 1; s <= n; s++) {
-        val[s] = -INF;
-        for (szt i : e[s]) {
-            Max(val[s], w[i]);
+
+    auto aug = [&] (szt v) {
+        while (v) {
+            szt tmp = px[pre[v]];
+            px[pre[v]] = v;
+            py[v] = pre[v];
+            v = tmp;
         }
-    }
-    vb used(N), vis;
-    vst o, pre(N);
-    for (szt s = 1; s <= n; s++) {
-        auto search = [&] (szt s) {
-            pre[s] = (szt) -1;
-            vis.assign(N, 0);
-            o.assign(1, s);
-            vis[s] = 1;
-            for (szt i = 0; i < o.size(); i++) {
-                szt u = o[i];
-                for (szt j : e[u]) {
-                    if (szt v = to[j]; cap[j] && w[j] == val[u] + val[v] && !vis[v]) {
-                        o.push_back(v);
-                        pre[v] = j;
-                        vis[v] = 1;
-                        if (v > n && !used[v]) return v;
+    };
+
+    auto bfs = [&] (szt s) {
+        queue<szt> q;
+        slack.assign(n + 1, INF);
+        assign(n + 1, vx, vy);
+        q.push(s);
+        while (true) {
+            while (!q.empty()) {
+                szt u = q.front();
+                q.pop();
+                vx[u] = 1;
+                for (szt v = 1; v <= n; v++) {
+                    if (!vy[v] && lx[u] + ly[v] - e[u][v] < slack[v]) {
+                        slack[v] = lx[u] + ly[v] - e[u][v];
+                        pre[v] = u;
+                        if (!slack[v]) {
+                            vy[v] = 1;
+                            if (!py[v]) return aug(v);
+                            else q.push(py[v]);
+                        }
                     }
                 }
             }
-            return s;
-        };
-        auto aug = [&] (szt v) {
-            used[s] = used[v] = 1;
-            while (s != v) {
-                szt id = pre[v];
-                cap[id]--;
-                cap[id ^ 1]++;
-                v = to[id ^ 1];
+            ll d = INF;
+            for (szt i = 1; i <= n; i++) if (!vy[i]) Min(d, slack[i]);
+            for (szt i = 1; i <= n; i++) {
+                if (vx[i]) lx[i] -= d;
+                if (vy[i]) ly[i] += d;
+                else slack[i] -= d;
             }
-        };
-        szt v;
-        while ((v = search(s)) == s) {
-            slack.assign(n + 1, INF);
-            for (szt u = 1; u <= n; u++) {
-                if (vis[u]) for (szt i : e[u]) {
-                    szt x = to[i];
-                    Min(slack[x - n], val[u] + val[x] - w[i]);
+            for (szt v = 1; v <= n; v++) {
+                if (!slack[v]) {
+                    vy[v] = 1;
+                    if (!py[v]) return aug(v);
+                    else q.push(py[v]);
                 }
             }
-            ll minus = INF;
-            for (szt i = 1; i <= n; i++) {
-                if (!vis[i + n]) Min(minus, slack[i]);
-            }
-            for (szt i = 1; i <= n * 2; i++) {
-                if (vis[i]) val[i] += minus * (i <= n ? -1 : 1);
-            }
         }
-        aug(v);
-    }
-    ll ans = 0;
-    for (szt i = 1; i <= n * 2; i++) ans += val[i];
-    cout << ans << "\n";
-    for (szt i = 1; i <= n; i++) {
-        for (szt j : e[i + n]) {
-            if (cap[j]) {
-                cout << to[j] << " ";
-                break;
-            }
-        }
-    }
+    };
+    for (szt i = 1; i <= n; i++) bfs(i);
+    ll sum = 0;
+    for (szt i = 1; i <= n; i++) sum += e[i][px[i]];
+    cout << sum << "\n";
+    for (szt i = 1; i <= n; i++) cout << py[i] << " ";
     return "";
 }
 
