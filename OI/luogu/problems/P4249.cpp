@@ -126,17 +126,12 @@ auto Main(int = 0) {
         }
     }
     vst e(n, (szt) -1);
-    szt ans = 0;
-    while (true) {
-        for (szt i = 0; i < n; i++) {
-            if (!~e[i] || g.flowOn(e[i])) {
-                e[i] = g.addEdge(i, t, 1, c[i]++);
-            }
+    for (szt i = 0; i < n; i++) {
+        if (!~e[i] || g.flowOn(e[i])) {
+            while (c[i] < n * n) e[i] = g.addEdge(i, t, 1, c[i]++);
         }
-        auto [flow, res] = g.run(s, t);
-        ans += res;
-        if (!flow) break;
     }
+    szt ans = g.run(s, t).second;
     cout << G(n) - pre - ans << "\n";
     for (szt i = 0; i < n; i++) {
         for (szt j = 0; j < i; j++) {
