@@ -76,7 +76,7 @@ auto Main(int = 0) {
                 else slack[i] -= d;
             }
             for (szt v = 1; v <= n; v++) {
-                if (!slack[v]) {
+                if (!vy[v] && !slack[v]) {
                     vy[v] = 1;
                     if (!py[v]) return aug(v);
                     else q.push(py[v]);
