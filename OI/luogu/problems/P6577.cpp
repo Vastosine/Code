@@ -20,104 +20,34 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
-class MCMF {
-  public:
-    MCMF(szt n = 0) : n(n), e(n) {}
-    
-    void clear(szt N = 0) { n = N, e.assign(N, {}), to.clear(), cap.clear(), cost.clear(); }
-    void reassign() { clear(n); }
-    void resize(szt N) { n = N, e.resize(n); }
-    szt addEdge(szt u, szt v, szt c, ll w) { add(u, v, c, w), add(v, u, 0, -w); return to.size() - 2; }
-    void eraseEdge(szt id) { cap[id] = cap[id ^ 1] = 0; }
-
-    // Run the MCMF. run with scale equally when the sign(scale) are equal.
-    // i.e. scale = 0 stands for ignoring cost, scale > 0 stands for finding minimum cost, and scale < 0 stands for finding maximum cost.
-    // Return {-1, 0} when it has at least one negative cycle reachable from s in the graph
-    pair<szt, ll> run(szt s, szt t, ll scale = 1) {
-        scale = scale ? scale > 0 ? 1 : -1 : 0;
-        ll flow = 0, ans = 0;
-        while (true) {
-            vst in(n), cnt(n), pre(n, ~0ull);
-            vll dis(n, INF);
-            queue<szt> q;
-            szt ncs;
-            auto SPFA = [&] () {
-                q.push(s), in[s] = 1, dis[s] = 0;
-                while (!q.empty()) {
-                    szt u = q.front();
-                    q.pop();
-                    in[u] = 0;
-                    for (szt i : e[u]) {
-                        szt v = to[i];
-                        ll nd = dis[u] + cost[i] * scale;
-                        if (nd < dis[v] && cap[i]) {
-                            dis[v] = nd;
-                            pre[v] = i;
-                            cnt[v] = cnt[u] + 1;
-                            if (cnt[v] >= n) return ncs = v, true;
-                            if (!in[v]) q.push(v), in[v] = 1;
-                        }
-                    }
-                }
-                return false;
-            };
-            szt lim = INF;
-            auto f = [&] (szt v) {
-                szt i = pre[v];
-                cap[i] -= lim;
-                cap[i ^ 1] += lim;
-                ans += (ll) lim * cost[i];
-                return to[i ^ 1];
-            };
-            if (SPFA()) return {-1, 0};
-            if (!~pre[t]) return {flow, ans};
-            for (szt v = t; v != s; v = to[pre[v] ^ 1]) lim = min(lim, cap[pre[v]]);
-            for (szt v = t; v != s; v = f(v));
-            flow += lim;
-        }
-    }
-
-    // Print some information or else...
-    void solve() {}
-
-    szt flowOn(szt id) const { return cap[id ^ 1]; }
-
-  private:
-    void add(szt u, szt v, szt c, ll w) {
-        e[u].push_back(to.size());
-        to.push_back(v);
-        cap.push_back(c);
-        cost.push_back(w);
-    }
-
-    szt n;
-    vector<vst> e;
-    vst cap, to;
-    vll cost;
-};
-
 auto Main(int = 0) {
     szt n, m;
     cin >> n >> m;
-    szt s = 0, t = n * 2 + 1, N = t + 1;
-    MCMF g(N);
-    vector<vst> e;
-    for (szt i = 1; i <= n; i++) {
-        g.addEdge(s, i, 1, 0);
-        g.addEdge(i + n, t, 1, 0);
-    }
+    vector<vll> a(n + 1, vll(n + 1, -INF));
+    vector<vb> match(n + 1, vb(n + 1, 0));
     while (m--) {
         szt u, v;
         ll w;
         cin >> u >> v >> w;
-        e.push_back({u, v, g.addEdge(u, v + n, 1, w)});
+        a[u][v] = w;
     }
-    cout << g.run(s, t, -1).second << "\n";
-    vst ans(n + 1);
-    for (auto &i : e) {
-        if (g.flowOn(i[2])) ans[i[1]] = i[0];
+    vll l(n + 1), r(n + 1);
+    for (szt i = 1; i <= n; i++) {
+        l[i] = *max_element(a[i].begin(), a[i].end());
     }
-    for (szt i = 1; i <= n; i++) cout << ans[i] << " ";
+    for (szt s = 1; s <= n; s++) {
+        vst o(1, s), pre(2 * n + 1);
+        for (szt i = 0; i < o.size(); i++) {
+            szt u = o[i], k = 0;
+            if (u > n) u -= n, k = 1;
+            for (szt v = 1; v <= n; v++) {
+                if (k) {
+                    if (a[v][u] == l[v] + r[u] && match[v][u]) {
+                    }
+                }
+            }
+        }
+    }
     return "";
 }
 
