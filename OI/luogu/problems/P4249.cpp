@@ -20,9 +20,13 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
-class MCMF {
+
+#include <cassert>
+#include <queue>
+
+class SSP {
   public:
-    MCMF(szt n = 0) : n(n), e(n) {}
+    SSP(szt n = 0) : n(n), e(n) {}
     
     void clear(szt N = 0) { n = N, e.assign(N, {}), to.clear(), cap.clear(), cost.clear(); }
     void reassign() { clear(n); }
@@ -30,59 +34,92 @@ class MCMF {
     szt addEdge(szt u, szt v, szt c, ll w) { add(u, v, c, w), add(v, u, 0, -w); return to.size() - 2; }
     void eraseEdge(szt id) { cap[id] = cap[id ^ 1] = 0; }
 
-    // Run the MCMF. run with scale equally when the sign(scale) are equal.
+    // Run the SSP with Dijkstra. run with scale equally when the sign(scale) are equal.
     // i.e. scale = 0 stands for ignoring cost, scale > 0 stands for finding minimum cost, and scale < 0 stands for finding maximum cost.
     // Return {-1, 0} when it has at least one negative cycle reachable from s in the graph
-    pair<szt, ll> run(szt s, szt t, ll scale = 1) {
+    pair<szt, ll> run(szt s, szt t, ll scale = 1, bool thr = true) {
         scale = scale ? scale > 0 ? 1 : -1 : 0;
         ll flow = 0, ans = 0;
+        Ep = SPFA(s, scale);
+        if (Ep.empty()) {
+            assert(!thr && "There are negative cycle!");
+            return {-1, 0};
+        }
         while (true) {
-            vst in(n), cnt(n), pre(n, ~0ull);
-            vll dis(n, INF);
-            queue<szt> q;
-            szt ncs;
-            auto SPFA = [&] () {
-                q.push(s), in[s] = 1, dis[s] = 0;
-                while (!q.empty()) {
-                    szt u = q.front();
-                    q.pop();
-                    in[u] = 0;
-                    for (szt i : e[u]) {
-                        szt v = to[i];
-                        ll nd = dis[u] + cost[i] * scale;
-                        if (nd < dis[v] && cap[i]) {
-                            dis[v] = nd;
-                            pre[v] = i;
-                            cnt[v] = cnt[u] + 1;
-                            if (cnt[v] >= n) return ncs = v, true;
-                            if (!in[v]) q.push(v), in[v] = 1;
-                        }
-                    }
-                }
-                return false;
-            };
+            vst pre = fixedDijkstra(s, scale);
             szt lim = INF;
-            auto f = [&] (szt v) {
-                szt i = pre[v];
-                cap[i] -= lim;
-                cap[i ^ 1] += lim;
-                ans += (ll) lim * cost[i];
-                return to[i ^ 1];
-            };
-            if (SPFA()) return {-1, 0};
             if (!~pre[t]) return {flow, ans};
             for (szt v = t; v != s; v = to[pre[v] ^ 1]) lim = min(lim, cap[pre[v]]);
+            auto f = [&] (szt v) {
+                szt i = pre[v], u = to[i ^ 1];
+                cap[i] -= lim;
+                cap[i ^ 1] += lim;
+                ans += (ll) lim * (Ep[u] - Ep[v] + cost[i]);
+                return u;
+            };
             for (szt v = t; v != s; v = f(v));
+            ans += lim * (Ep[t] - Ep[s]);
             flow += lim;
         }
     }
 
-    // Print some information or else...
-    void solve() {}
-
     szt flowOn(szt id) const { return cap[id ^ 1]; }
 
   private:
+
+    // return empty vector when it has reachable negative cycle
+    vll SPFA(szt s, ll scale = 1) {
+        queue<szt> q;
+        q.push(s);
+        vb in(n);
+        in[s] = 1;
+        vll dis(n, INF);
+        vst cnt(n);
+        dis[s] = 0;
+        while (!q.empty()) {
+            szt u = q.front();
+            q.pop();
+            in[u] = 0;
+            for (szt i : e[u]) {
+                ll nd = dis[u] + cost[i] * scale, v = to[i];
+                if (cap[i] && nd < dis[v]) {
+                    dis[v] = nd;
+                    cnt[v] = cnt[u] + 1;
+                    if (cnt[v] >= n) return {};
+                    if (!in[v]) q.push(v), in[v] = 1;
+                }
+            }
+        }
+        return dis;
+    }
+
+    // run Dijkstra and return pre array.
+    vst fixedDijkstra(szt s, ll scale = 1) {
+        priority_queue<pair<ll, szt>> q;
+        q.push({0, s});
+        vll dis(n, INF);
+        vb vis(n);
+        vst pre(n, (szt) -1);
+        dis[s] = 0;
+        while (!q.empty()) {
+            auto [_, u] = q.top();
+            q.pop();
+            if (vis[u]) continue;;
+            vis[u] = 1;
+            for (szt i : e[u]) {
+                szt v = to[i];
+                ll nd = dis[u] + Ep[u] - Ep[v] + cost[i] * scale;
+                if (cap[i] && nd < dis[v]) {
+                    dis[v] = nd;
+                    pre[v] = i;
+                    q.push({-nd, v});
+                }
+            }
+        }
+        for (szt i = 0; i < n; i++) if (dis[i] != INF) Ep[i] += dis[i];
+        return pre;
+    }
+
     void add(szt u, szt v, szt c, ll w) {
         e[u].push_back(to.size());
         to.push_back(v);
@@ -93,7 +130,7 @@ class MCMF {
     szt n;
     vector<vst> e;
     vst cap, to;
-    vll cost;
+    vll cost, Ep;
 };
 
 szt f(szt x) { return x * (x - 1) / 2; }
@@ -114,7 +151,7 @@ auto Main(int = 0) {
         pre += f(c[i] = sum);
     }
     szt s = n, t = n + 1, N = t + n * n, cnt = t;
-    MCMF g(N);
+    SSP g(N);
     for (szt i = 0; i < n; i++) {
         for (szt j = 0; j < i; j++) {
             if (a[i][j] == 2) {
@@ -128,7 +165,7 @@ auto Main(int = 0) {
     vst e(n, (szt) -1);
     for (szt i = 0; i < n; i++) {
         if (!~e[i] || g.flowOn(e[i])) {
-            while (c[i] < n * n) e[i] = g.addEdge(i, t, 1, c[i]++);
+            while (c[i] < n) e[i] = g.addEdge(i, t, 1, c[i]++);
         }
     }
     szt ans = g.run(s, t).second;
@@ -154,5 +191,6 @@ int main() {
         // cout << OUT[ans] << "\n";
         // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
     }
+    cerr << clock() << "\n";
     return 0;
 }
