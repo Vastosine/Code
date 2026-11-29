@@ -49,7 +49,7 @@ szt brute() {
     for (szt i = 0; i < o.size(); i++) {
         vst u = o[i];
         szt s = 0;
-        for (auto &i : u) s += i;
+        for (auto &x : u) s += x;
         ans = (ans + qpow(p, s)) % M;
         for (szt x = 0; x < n; x++) {
             for (szt l = 0; l <= x; l++) {
