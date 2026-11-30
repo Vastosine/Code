@@ -18654,3 +18654,50 @@ n=4 m=1 A=[5,3,1,1] L=2 R=4                   旧 3 -> 新 1  ✓
 
 `OI/template/main.cpp` 还是 11-29 19:34 的，**没有 include 新的 BoundFlow.cpp**。
 下次用之前记得加进去，否则又要重敲一遍。
+
+### 更正：BoundFlow.cpp 不是今天新写的
+
+我上一条写「新写了 `OI/template/netflow/BoundFlow.cpp`」「从 `BoundCostFlow.cpp` 剥出来
+用了 4 min 48 s」—— **两条都错了**。
+
+`git log --follow -- OI/template/netflow/BoundFlow.cpp` 显示它早就在仓库里：
+`bb26e65`（模板 7 个类全量对拍那次）就在改它，`b2e082d` 里也写着「BoundFlow 提交里已引擎参数化」。
+今天 14:32 的改动只有一件事：
+
+```diff
+- #include "Dinic.cpp"
+- class BoundFlow : private Dinic { ... Dinic:: ... }
++ #include "HLPP.cpp"
++ class BoundFlow : private HLPP { ... HLPP:: ... }
+```
+
+**换引擎，不是写新类。** 所以他 5 分钟就搞定 —— 不是因为「会拆」，是因为**它本来就存在**。
+
+「会抄到会拆的第一步」这句撤回。真实的观察是另一件：
+**他手里已经有这个模板，碰到需要它的题能直接调**，这比现场写快一个量级，
+说明 11-26 那四道上下界的投资开始回本了。至于「会不会拆」，得看另一天。
+
+这是我今天第三次「没查就给结论」：P4249 没查 mtime、难度对照凭记忆、这条没查 git log。
+前两次我都写了更正，这是第三次 —— **同一个动作缺失，一天内犯了三次**。
+
+### 一个真隐患：负数下界传进了 `szt` 形参
+
+```cpp
+size_t addEdge(size_t u, size_t v, szt l, szt r) {     // l 是无符号
+    size_t id = HLPP::addEdge(u, v, r - l);
+    d[v] += l, d[u] -= l;
+```
+
+P4194 里调的是 `g.addEdge(s, i, sx[i] - x, sx[i] + x)`，而 `sx[i] - x` 可以是负数。
+
+```
+sx[i] - x < 0 时
+  r - l      无符号回绕，结果正好是 2x                -> 对
+  d[v] += l  转回 ll 时补码回绕，结果正好是负数       -> 对
+```
+
+**两处都对，但两处都是实现定义行为**（`ll -> szt  -> ll` 往返 + 无符号减法回绕）。
+和 `bb26e65` 里记的「`(ll)-x` 改成 `-(ll)x`（C++20 前是实现定义）」是同一类。
+
+gcc 上稳定，现在不用改。但它是这道题里唯一一个「靠编译器脾气工作」的地方，
+比那个已经修掉的 `j < n` 更值得记住 —— `j < n` 至少会错，这个不会错。
