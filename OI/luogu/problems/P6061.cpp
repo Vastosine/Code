@@ -146,20 +146,37 @@ class BoundCostFlow : protected MCMF {
 auto Main(int = 0) {
     szt n, m;
     cin >> n >> m;
-    BoundCostFlow g(n * 2 + 1);
+    // BoundCostFlow g(n * 2 + 1);
+    // for (szt i = 1; i <= n; i++) {
+    //     ll x;
+    //     cin >> x;
+    //     g.addEdge(i, i + n, 1, INF, 0);
+    //     g.addEdge(i + n, i, 0, INF, x);
+    // }
+    // while (m--) {
+    //     szt u, v;
+    //     ll w;
+    //     cin >> u >> v >> w;
+    //     g.addEdge(u + n, v, 0, INF, w);
+    // }
+    // return g.feasible().second.second;
+    szt s = 0, t = n * 2 + 1, N = t + 1;
+    MCMF g(N);
     for (szt i = 1; i <= n; i++) {
         ll x;
         cin >> x;
-        g.addEdge(i, i + n, 1, INF, 0);
-        g.addEdge(i + n, i, 0, INF, x);
+        g.addEdge(s, i, 1, 0);
+        g.addEdge(i, i + n, 1, x);
+        g.addEdge(i + n, t, 1, 0);
+        g.addEdge(i + n, i, INF, 0);
     }
     while (m--) {
         szt u, v;
         ll w;
         cin >> u >> v >> w;
-        g.addEdge(u + n, v, 0, INF, w);
+        g.addEdge(u, v + n, INF, w);
     }
-    return g.feasible().second.second;
+    return g.run(s, t).second;
 }
 
 int main() {
