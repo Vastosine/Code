@@ -2,6 +2,7 @@
 // Time    : 2026-11-30 13:53:33
 #include <algorithm>
 #include <iostream>
+#include <queue>
 #include <string>
 #include <vector>
 using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
@@ -124,6 +125,56 @@ class HLPP {
     vst to;
 };
 
+class BoundFlow : private HLPP {
+  public:
+    // 0-index
+    BoundFlow(size_t n) : HLPP(n + 2), n(n), d(n) {}
+
+    size_t addEdge(size_t u, size_t v, szt l, szt r) {
+        size_t id = HLPP::addEdge(u, v, r - l);
+        d[v] += l, d[u] -= l;
+        return id;
+    }
+
+    bool feasible() {
+        size_t S = n, T = n + 1;
+        szt sum = 0;
+        vst e;
+        for (size_t u = 0; u < n; u++) {
+            if (d[u] > 0) e.push_back(HLPP::addEdge(S, u, (szt) d[u])), sum += (szt) d[u];
+            if (d[u] < 0) e.push_back(HLPP::addEdge(u, T, (szt) -d[u]));
+        }
+        auto res = HLPP::run(S, T);
+        for (size_t i : e) HLPP::eraseEdge(i);
+        return res == sum;
+    }
+
+    pair<bool, szt> feasible(size_t s, size_t t) {
+        size_t e = HLPP::addEdge(t, s, INF);
+        bool allow = feasible();
+        szt flow = flowOn(e);
+        HLPP::eraseEdge(e);
+        return {allow, flow};
+    }
+
+    // mode = 0 : Maximum feasible flow. 
+    // mode = 1 : Minimum feasible flow.
+    // caution for negative return when mode is 1.
+    pair<bool, ll> run(size_t s, size_t t, bool mode = 0) {
+        auto [allow, flow] = feasible(s, t);
+        if (!allow) return {allow, flow};
+        return {allow, (ll) flow + (mode ? -(ll) HLPP::run(t, s) : (ll) HLPP::run(s, t))};
+    }
+
+    szt flowOn(size_t id) const { return HLPP::flowOn(id); }
+    void clear(size_t N = 0) { n = N, d.assign(n, 0), HLPP::clear(n + 2); }
+    void resize(size_t N) { n = N, d.assign(n, 0), HLPP::resize(n + 2); }
+    void reassign() { clear(n); }
+  private:
+    size_t n;
+    vll d;
+};
+
 auto Main(int = 0) {
     szt n, m;
     cin >> n >> m;
@@ -134,32 +185,29 @@ auto Main(int = 0) {
     ll lim = R - L;
     vll sx(n), sy(m);
     for (szt i = 0; i < n; i++) {
-        for (szt j = 0; j < n; j++) {
+        for (szt j = 0; j < m; j++) {
             sx[i] += a[i][j] - L;
             sy[j] += a[i][j] - L;
         }
     }
     szt s = n + m, t = s + 1, N = t + 1;
     auto check = [&] (ll x) {
-        HLPP g(N);
+        BoundFlow g(N);
         vst e(n + m);
         for (szt i = 0; i < n; i++) {
             if (sx[i] < -x) return false;
-            e[i] = g.addEdge(s, i, sx[i] + x);
+            e[i] = g.addEdge(s, i, sx[i] - x, sx[i] + x);
         }
         for (szt i = 0; i < m; i++) {
             if (sy[i] < -x) return false;
-            e[i + n] = g.addEdge(i + n, t, sy[i] + x);
+            e[i + n] = g.addEdge(i + n, t, sy[i] - x, sy[i] + x);
         }
         for (szt i = 0; i < n; i++) {
             for (szt j = 0; j < m; j++) {
-                g.addEdge(i, j + n, lim);
+                g.addEdge(i, j + n, 0, lim);
             }
         }
-        g.run(s, t);
-        for (szt i = 0; i < n; i++) if (abs(sx[i] - (ll) g.flowOn(e[i])) > x) return false;
-        for (szt i = 0; i < m; i++) if (abs(sy[i] - (ll) g.flowOn(e[i + n])) > x) return false;
-        return true;
+        return g.feasible(s, t).first;
     };
     ll l = -1, r = 1e6;
     while (l < r - 1) {
