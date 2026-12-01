@@ -20,12 +20,29 @@ class SegTree {
 
     template<typename T> void build(const vector<T> &data) { build(1, 1, n, data); }
     void add(szt L, szt R, ll x) { add(1, 1, n, L, R, x); }
+    void add(szt i, ll x) { add(1, 1, n, i, x); }
+    void set(szt i, ll x) { set(1, 1, n, i, x); }
     [[nodiscard]] ll query(szt L, szt R) { return query(1, 1, n, L, R); }
+    [[nodiscard]] ll query(szt i) { return query(1, 1, n, i); }
   private:
     template<typename T> void build(szt k, szt l, szt r, const vector<T> &data) {
         if (l == r) return a[k] = data[l - 1], void();
         build(Ls, data);
         build(Rs, data);
+        update
+    }
+
+    void set(szt k, szt l, szt r, szt i, ll x) {
+        if (l == r) return a[k] = x, void();
+        pushdown;
+        i <= mid ? set(Ls, i, x) : set(Rs, i, x);
+        update
+    }
+
+    void add(szt k, szt l, szt r, szt i, ll x) {
+        if (l == r) return a[k] += x, void();
+        pushdown;
+        i <= mid ? add(Ls, i, x) : add(Rs, i, x);
         update
     }
 
@@ -43,6 +60,12 @@ class SegTree {
         if (l >= L && r <= R) return a[k];
         pushdown;
         return query(Ls, L, R) + query(Rs, L, R);
+    }
+
+    [[nodiscard]] ll query(szt k, szt l, szt r, szt i) {
+        if (l == r) return a[k];
+        pushdown;
+        return i <= mid ? query(Ls, i) : query(Rs, i);
     }
     szt n;
     vector<ll> a, b;
