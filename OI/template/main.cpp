@@ -19,12 +19,12 @@ int main() {
     while (m--) {
         int op, u, v, x;
         cin >> op >> u;
-        if (op == 4) cout << t.query(u) % M << "\n";
+        if (op == 4) cout << t.querySub(u) % M << "\n";
         else {
             cin >> v;
-            if (op == 3) t.add(u, v);
-            else if (op == 2) cout << t.query(u, v) % M << "\n";
-            else cin >> x, t.add(u, v, x);
+            if (op == 3) t.addSub(u, v);
+            else if (op == 2) cout << t.queryPath(u, v) % M << "\n";
+            else cin >> x, t.addPath(u, v, x);
         }
     }
     return 0;

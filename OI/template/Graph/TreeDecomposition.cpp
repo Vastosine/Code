@@ -20,7 +20,9 @@ class SegTree {
 
     template<typename T> void build(const vector<T> &data) { build(1, 1, n, data); }
     void add(szt L, szt R, ll x) { add(1, 1, n, L, R, x); }
+    void add(szt i, ll x) { add(1, 1, n, i, x); }
     [[nodiscard]] ll query(szt L, szt R) { return query(1, 1, n, L, R); }
+    [[nodiscard]] ll query(szt i) { return query(1, 1, n, i); }
   private:
     template<typename T> void build(szt k, szt l, szt r, const vector<T> &data) {
         if (l == r) return a[k] = data[l - 1], void();
@@ -38,11 +40,24 @@ class SegTree {
         update
     }
 
+    void add(szt k, szt l, szt r, szt i, ll x) {
+        if (l == r) return a[k] += x, void();
+        pushdown;
+        i <= mid ? add(Ls, i, x) : add(Rs, i, x);
+        update
+    }
+
     [[nodiscard]] ll query(szt k, szt l, szt r, szt L, szt R) {
         if (l > R || L > r) return 0;
         if (l >= L && r <= R) return a[k];
         pushdown;
         return query(Ls, L, R) + query(Rs, L, R);
+    }
+
+    ll query(szt k, szt l, szt r, szt i) {
+        if (l == r) return a[k];
+        pushdown;
+        return i <= mid ? query(Ls, i) : query(Rs, i);
     }
     szt n;
     vector<ll> a, b;
@@ -58,8 +73,8 @@ class SegTree {
 
 class TreeDecomposition {
   public:
-    TreeDecomposition(szt N = 0, szt extra = 1) : n(N + extra), e(_e), _e(n) {}
-    TreeDecomposition(vector<vst> &e) : n(e.size()), e(e), _e() {}
+    TreeDecomposition(szt N = 0, szt extra = 1) : n(N + extra), e(_e), _e(n), built(0) {}
+    TreeDecomposition(vector<vst> &e) : n(e.size()), e(e), _e(), built(0) {}
 
     void addEdge(szt u, szt v) {
         e[u].push_back(v);
@@ -77,7 +92,7 @@ class TreeDecomposition {
             } else {
                 vll data(n);
                 for (szt i = 0; i < n; i++) {
-                    if (~dep[i]) data[dfn[i]] = a[i];
+                    if (~dep[i]) data[dfn[i] - 1] = a[i];
                 }
                 s = data;
             }
@@ -92,6 +107,7 @@ class TreeDecomposition {
         dep[rt] = 0;
         for (szt i = 0; i < o.size(); i++) {
             szt u = o[i];
+            siz[u] = 1;
             for (szt v : e[u]) {
                 if (!~dep[v]) {
                     dep[v] = dep[u] + 1;
@@ -100,10 +116,10 @@ class TreeDecomposition {
                 }
             }
         }
-        for (szt i = o.size() - 1; ~i; i--) {
+        for (szt i = o.size() - 1; i; i--) {
             szt u = o[i];
-            siz[fa[u]] += ++siz[u];
-            if (u != rt && (!~son[fa[u]] || siz[u] > siz[son[fa[u]]])) son[fa[u]] = u;
+            siz[fa[u]] += siz[u];
+            if (!~son[fa[u]] || siz[u] > siz[son[fa[u]]]) son[fa[u]] = u;
         }
 
         vst st(1, rt);
@@ -134,7 +150,7 @@ class TreeDecomposition {
         return dep[u] < dep[v] ? u : v;
     }
 
-    void add(szt u, szt v, ll x) {
+    void addPath(szt u, szt v, ll x, bool containLCA = true) {
         if (!built) build();
         while (top[u] != top[v]) {
             if (dep[top[u]] < dep[top[v]]) swap(u, v);
@@ -142,10 +158,10 @@ class TreeDecomposition {
             u = fa[top[u]];
         }
         if (dep[u] < dep[v]) swap(u, v);
-        s.add(dfn[v], dfn[u], x);
+        s.add(dfn[v] + !containLCA, dfn[u], x);
     }
 
-    ll query(szt u, szt v) {
+    ll queryPath(szt u, szt v, bool containLCA = true) {
         if (!built) build();
         ll ans = 0;
         while (top[u] != top[v]) {
@@ -154,17 +170,27 @@ class TreeDecomposition {
             u = fa[top[u]];
         }
         if (dep[u] < dep[v]) swap(u, v);
-        return ans + s.query(dfn[v], dfn[u]);
+        return ans + s.query(dfn[v] + !containLCA, dfn[u]);
     }
 
-    void add(szt u, ll x) {
+    void addSub(szt u, ll x, bool containRoot = true) {
         if (!built) build();
-        s.add(dfn[u], dfn[u] + siz[u] - 1, x);
+        s.add(dfn[u] + !containRoot, dfn[u] + siz[u] - 1, x);
     }
 
-    ll query(szt u) {
+    ll querySub(szt u, bool containRoot = true) {
         if (!built) build();
-        return s.query(dfn[u], dfn[u] + siz[u] - 1);
+        return s.query(dfn[u] + !containRoot, dfn[u] + siz[u] - 1);
+    }
+
+    void addSingle(szt u, ll x) {
+        if (!built) build();
+        s.add(dfn[u], x);
+    }
+
+    ll querySingle(szt u) {
+        if (!built) build();
+        return s.query(dfn[u]);
     }
 
   private:
