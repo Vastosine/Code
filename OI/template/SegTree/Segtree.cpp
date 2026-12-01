@@ -1,10 +1,9 @@
-#include <iostream>
-#include <vector>
+#ifndef __SEGTREE__
+#define __SEGTREE__
 
-using namespace std;
-#define ll long long
+#include "../init.cpp"
 
-struct SegTree {
+class SegTree {
 #define ls (k << 1)
 #define rs (ls | 1)
 #define mid ((l + r) >> 1)
@@ -12,22 +11,25 @@ struct SegTree {
 #define Rs rs, mid + 1, r
 #define update a[k] = a[ls] + a[rs];
 #define pushdown a[ls] += b[k] * (mid - l + 1), a[rs] += b[k] * (r - mid), b[ls] += b[k], b[rs] += b[k], b[k] = 0
-    vector<ll> a, b;
-    int n;
-    SegTree(const vector<ll> &data) : n(data.size()) {
-        a.assign(n << 2, 0);
-        b.assign(n << 2, 0);
-        build(1, 1, n, data);
+  public:
+    SegTree(szt n) : n(n), a(n << 2), b(n << 2) {}
+    template<typename T> SegTree(const vector<T> &data) : n(data.size()) {
+        assign(n << 2, a, b);
+        build(data);
     }
 
-    void build(int k, int l, int r, const vector<ll> &data) {
+    template<typename T> void build(const vector<T> &data) { build(data); }
+    void add(szt L, szt R, ll x) { add(1, 1, n, L, R, x); }
+    [[nodiscard]] ll query(szt L, szt R) { return query(1, 1, n, L, R); }
+  private:
+    template<typename T> void build(szt k, szt l, szt r, const vector<T> &data) {
         if (l == r) return a[k] = data[l - 1], void();
         build(Ls, data);
         build(Rs, data);
         update
     }
 
-    void add(int k, int l, int r, int L, int R, ll x) {
+    void add(szt k, szt l, szt r, szt L, szt R, ll x) {
         if (l > R || L > r) return;
         if (l >= L && r <= R) return a[k] += x * (r - l + 1), b[k] += x, void();
         pushdown;
@@ -36,29 +38,22 @@ struct SegTree {
         update
     }
 
-    ll query(int k, int l, int r, int L, int R) {
+    [[nodiscard]] ll query(szt k, szt l, szt r, szt L, szt R) {
         if (l > R || L > r) return 0;
         if (l >= L && r <= R) return a[k];
         pushdown;
         return query(Ls, L, R) + query(Rs, L, R);
     }
+    szt n;
+    vector<ll> a, b;
+
+#undef ls
+#undef rs
+#undef mid
+#undef Ls
+#undef Rs
+#undef update
+#undef pushdown
 };
 
-int main() {
-    int n, q;
-    cin >> n >> q;
-    vector<ll> a(n);
-    for (ll &i : a) cin >> i;
-    SegTree s(a);
-    while (q--) {
-        int op, l, r;
-        ll x;
-        cin >> op >> l >> r;
-        if (op == 1) {
-            cin >> x;
-            s.add(1, 1, n, l, r, x);
-        } else cout << s.query(1, 1, n, l, r) << "\n";
-    }
-}
-
-// luogu P3372 10min
+#endif
