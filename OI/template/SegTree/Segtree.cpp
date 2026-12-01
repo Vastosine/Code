@@ -12,13 +12,13 @@ class SegTree {
 #define update a[k] = a[ls] + a[rs];
 #define pushdown a[ls] += b[k] * (mid - l + 1), a[rs] += b[k] * (r - mid), b[ls] += b[k], b[rs] += b[k], b[k] = 0
   public:
-    SegTree(szt n) : n(n), a(n << 2), b(n << 2) {}
+    SegTree(szt n = 0) : n(n), a(n << 2), b(n << 2) {}
     template<typename T> SegTree(const vector<T> &data) : n(data.size()) {
         assign(n << 2, a, b);
         build(data);
     }
 
-    template<typename T> void build(const vector<T> &data) { build(data); }
+    template<typename T> void build(const vector<T> &data) { build(1, 1, n, data); }
     void add(szt L, szt R, ll x) { add(1, 1, n, L, R, x); }
     [[nodiscard]] ll query(szt L, szt R) { return query(1, 1, n, L, R); }
   private:

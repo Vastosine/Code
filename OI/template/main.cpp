@@ -1,15 +1,31 @@
-#include "netflow/SSP.cpp"
+#include "Graph/TreeDecomposition.cpp"
 
 int main() {
-    szt n, m, s, t;
-    cin >> n >> m >> s >> t;
-    SSP g(n + 1);
-    while (m--) {
+    szt n, m, R, M;
+    cin >> n >> m >> R >> M;
+    vll a(n + 1);
+    for (szt i = 1; i <= n; i++) cin >> a[i];
+
+    TreeDecomposition t(n);
+
+    for (szt i = 1; i < n; i++) {
         szt u, v;
-        ll c, w;
-        cin >> u >> v >> c >> w;
-        g.addEdge(u, v, c, w);
+        cin >> u >> v;
+        t.addEdge(u, v);
     }
-    auto [u, v] = g.run(s, t);
-    cout << u << " " << v;
+
+    t.build(a, R);
+
+    while (m--) {
+        int op, u, v, x;
+        cin >> op >> u;
+        if (op == 4) cout << t.query(u) % M << "\n";
+        else {
+            cin >> v;
+            if (op == 3) t.add(u, v);
+            else if (op == 2) cout << t.query(u, v) % M << "\n";
+            else cin >> x, t.add(u, v, x);
+        }
+    }
+    return 0;
 }
