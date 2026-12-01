@@ -112,7 +112,7 @@ auto Main(int = 0) {
             if (s.query(n) < x) {
                 cout << "0\n";
             } else {
-                szt l = 1, r = n;
+                szt l = 0, r = n;
                 while (l < r - 1) {
                     szt t = (l + r) >> 1;
                     if (s.query(t) >= x) r = t;
