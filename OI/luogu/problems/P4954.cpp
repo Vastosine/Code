@@ -1,6 +1,7 @@
 // Problem : P4954 [USACO09OPEN] Tower of Hay G https://www.luogu.com.cn/problem/P4954
 // Time    : 2026-12-02 14:23:51
 #include <algorithm>
+#include <deque>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -30,18 +31,21 @@ auto Main(int = 0) {
     for (szt i = 1; i <= n; i++) s[i] += s[i - 1];
     vst f(n + 1), h(n + 1);
     f[0] = 0, h[0] = 0;
-    for (szt i = 1, l = 0; i <= n; i++) {
-        
-        for (szt j = l; j < i; j++) {
-            szt w = s[i] - s[j];
-            if (w >= f[j]) {
-                if (h[j] >= h[i]) {
-                    h[i] = h[j] + 1;
-                    f[i] = w;
-                } else if (h[j] + 1 == h[i]) Min(f[i], w);
-            }
+    deque<szt> q;
+    q.push_back(0);
+    auto F = [&] (szt x) {
+        return f[x] + s[x];
+    };
+    for (szt i = 1; i <= n; i++) {
+        h[i] = h[i - 1];
+        f[i] = f[i - 1] + a[i];
+        while (!q.empty() && F(q.front()) <= s[i]) {
+            h[i] = h[q.front()] + 1;
+            f[i] = s[i] - s[q.front()];
+            q.pop_front();
         }
-        while (h[l] < h[i] - 1) l++;
+        while (!q.empty() && F(i) <= F(q.back())) q.pop_back();
+        q.push_back(i);
     }
     // cout << f << "\n" << h << "\n";
     return h.back();
