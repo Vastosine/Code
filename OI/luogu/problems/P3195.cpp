@@ -1,7 +1,6 @@
 // Problem : P3195 [HNOI2008] 玩具装箱 https://www.luogu.com.cn/problem/P3195
 // Time    : 2026-12-02 18:48:45
 #include <algorithm>
-#include <deque>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -53,8 +52,6 @@ auto Main(int = 0) {
         q.push_back(p);
         // cout << f[i] << "\n";
     }
-    queue<int> g;
-    g[2];
     return f[n];
 }
 
