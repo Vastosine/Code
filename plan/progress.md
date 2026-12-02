@@ -21142,3 +21142,53 @@ x_j = s[j]，s 严格递增 -> dx > 0 恒成立 -> 两个分支永远不会执�
 ```
 400 组（n <= 12，L <= 12，c_i <= 12，暴力 O(n^2)）    0 错
 ```
+
+### 12-02 20:05 更正 · 「deque 语义更直白」这句是错的
+
+com #7 里我写了「P4954 用 deque 语义更直白」。他反驳：deque 不好访问内部元素，
+像 P4954 要 pop 再 push 回去。分两点：
+
+**他说错的一半**：`std::deque` 有 `operator[]`，O(1)。`q[i]` 和 `q[q.size()-2]`
+在 deque 和 vector 上一样能写，P3195 的 `needPopBack(q[q.size()-2], q.back(), p)`
+换成 deque 照样编译。
+
+**他说对的一半**：区别不在「能不能读」，在「读完还在不在」。
+
+```
+vector + 头指针    qf++        元素还在数组里，随时能回头看
+deque             pop_front() 元素没了，要看必须先存下来
+```
+
+P4954 的 `tmp = q.front(); q.pop_front(); ... q.push_front(tmp);` 就是被
+破坏性弹出逼出来的 —— 而 `tmp` 恰恰就是这一轮的答案。
+
+实测头指针版：
+
+```cpp
+vector<szt> q(1, 0);
+szt qf = 0;
+for (i = 1; i <= n; i++) {
+    while (qf < q.size() && F(q[qf]) <= s[i]) qf++;
+    szt k = q[qf - 1];
+    h[i] = h[k] + 1, f[i] = s[i] - s[k];
+    while (q.size() > qf && s[i] + f[i] <= F(q.back())) q.pop_back();
+    q.push_back(i);
+}
+```
+
+```
+400 组对拍 0 错；形状 A n = 2e5 时 37 ms（deque 版 35 ms）
+没有 tmp，没有 push_front
+```
+
+判据（记进模板习惯）：
+
+```
+要回头看刚弹出的元素         -> 头指针（vector + qf）
+弹出即弃                     -> 都行
+窗口长度有限、n 很大         -> deque（内存 O(窗口)），头指针是 O(n)
+凸壳、要 q[size-2] / q.back() -> 都行，头指针少一次 push_front
+```
+
+顺带一条今天反复出现的形态：**「更直白」这种说法我以后不再单独用，必须落到
+「谁要回头看、谁只往一个方向走」这种可检验的判据上。**

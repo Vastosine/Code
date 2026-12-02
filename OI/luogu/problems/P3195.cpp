@@ -1,6 +1,7 @@
 // Problem : P3195 [HNOI2008] 玩具装箱 https://www.luogu.com.cn/problem/P3195
 // Time    : 2026-12-02 18:48:45
 #include <algorithm>
+#include <deque>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -39,7 +40,7 @@ auto Main(int = 0) {
     auto needPopBack = [&] (const pst &p, const pst &q, const pst &r) {
         ll dy = q.second - p.second, dx = q.first - p.first, DY = r.second - q.second, DX = r.first - q.first;
         if (dx < 0) dy = -dy, dx = -dx;
-        if (DX < 0) DY = -DY, dx = -DY;
+        if (DX < 0) DY = -DY, DX = -DX;
         return dy * DX > dx * DY;
     };
     q.push_back(toPoint(0));
@@ -52,6 +53,8 @@ auto Main(int = 0) {
         q.push_back(p);
         // cout << f[i] << "\n";
     }
+    queue<int> g;
+    g[2];
     return f[n];
 }
 
