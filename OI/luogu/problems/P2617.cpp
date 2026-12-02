@@ -62,9 +62,9 @@ auto Main(int = 0) {
     szt n, m;
     cin >> n >> m;
     vst a(n + 1), value;
-    vector<vst> q(m);
+    vector<vst> Q(m);
     for (szt i = 1; i <= n; i++) cin >> a[i], value.push_back(a[i]);
-    for (auto &i : q) {
+    for (auto &i : Q) {
         char c;
         cin >> c;
         i.assign(c == 'Q' ? 3 : 2, 0);
@@ -74,7 +74,7 @@ auto Main(int = 0) {
     Unique(value);
     auto f = [&] (szt x) { return lower_bound(value.begin(), value.end(), x) - value.begin() + 1; };
     for (szt i = 1; i <= n; i++) a[i] = f(a[i]);
-    for (auto &i : q) {
+    for (auto &i : Q) {
         if (i.size() == 2) i[1] = f(i[1]);
     }
 
@@ -85,14 +85,14 @@ auto Main(int = 0) {
             s.add(rt[j], a[i], 1);
         }
     }
-    auto query = [&] (szt r, szt x) {
-        szt ans = 0;
-        for (szt i = r; i; i -= lowbit(i)) {
-            ans += s.query(rt[i], 0, x);
+    auto getlst = [&] (szt x) {
+        vst lst;
+        for (szt i = x; i; i -= lowbit(i)) {
+            lst.push_back(rt[i]);
         }
-        return ans;
+        return lst;
     };
-    for (auto &i : q) {
+    for (auto &i : Q) {
         if (i.size() == 2) {
             for (szt j = i[0]; j <= n; j += lowbit(j)) {
                 s.add(rt[j], a[i[0]], -1);
@@ -100,13 +100,24 @@ auto Main(int = 0) {
             }
             a[i[0]] = i[1];
         } else {
-            szt l = 0, r = value.size();
-            while (l < r - 1) {
-                szt x = (l + r) >> 1, y = query(i[1], x) - query(i[0] - 1, x);
-                if (y < i[2]) l = x;
-                else r = x;
+            vst p = getlst(i[0] - 1), q = getlst(i[1]);
+            szt l = 1, r = value.size(), x = i[2];
+            while (l < r) {
+                szt add = 0;
+                for (szt j : q) add += s.a[s.ls[j]]; 
+                for (szt j : p) add -= s.a[s.ls[j]];
+                if (x <= add) {
+                    r = mid;
+                    for (szt &j : p) j = s.ls[j];
+                    for (szt &j : q) j = s.ls[j];
+                } else {
+                    l = mid + 1;
+                    x -= add;
+                    for (szt &j : p) j = s.rs[j];
+                    for (szt &j : q) j = s.rs[j];
+                }
             }
-            cout << value[l] << "\n";
+            cout << value[l - 1] << "\n";
         }
     }
     return 0;
