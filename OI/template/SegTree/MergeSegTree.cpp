@@ -1,16 +1,7 @@
-#include <algorithm>
-#include <iostream>
-#include <vector>
-using namespace std;
+#include "../init.cpp"
 
 namespace Vas {
 #include <cassert>
-
-using ll = long long;
-const ll INF = 1ll << 60;
-using vll = vector<ll>;
-using vi = vector<int>;
-using pii = pair<int, int>;
 
 struct Operation { 
     inline ll operator()(ll x, ll y) const { return f(x, y); }
@@ -33,7 +24,7 @@ class SegTree {
   public:
 
     SegTree(
-        int n = 0, int reserveSize = 0, 
+        szt n = 0, szt reserveSize = 0, 
         const Operation &CALCULATE = FORMER, 
         const Operation &UPDATE = MAXIMUM,
         const Operation &MERGE = MAXIMUM
@@ -44,17 +35,17 @@ class SegTree {
         data.reserve(reserveSize);
     }
 
-    void resize(int N) { n = N; }
-    void clear(int N) { resize(N), ls.clear(), rs.clear(), data.clear(), pos.clear(), cache.clear(); }
+    void resize(szt N) { n = N; }
+    void clear(szt N) { resize(N), ls.clear(), rs.clear(), data.clear(), pos.clear(), cache.clear(); }
 
-    int &modify(int &p, int POS, ll x) { return p = modify(p, 1, n, POS, x); }
-    int &add(int &p, int POS, ll x) { return p = add(p, 1, n, POS, x); }
-    int modify(int POS, ll x) { return modify(0, 1, n, POS, x); }
-    int add(int POS, ll x) { return add(*new int(), 1, n, POS, x); }
-    ll at(int p) const { return p ? data[p] : UPDATE.e;}
-    ll operator[](int id) const { return at(id); }
+    szt &modify(szt &p, szt POS, ll x) { return p = modify(p, 1, n, POS, x); }
+    szt &add(szt &p, szt POS, ll x) { return p = add(p, 1, n, POS, x); }
+    szt modify(szt POS, ll x) { return modify(0, 1, n, POS, x); }
+    szt add(szt POS, ll x) { return add(*new szt(), 1, n, POS, x); }
+    ll at(szt p) const { return p ? data[p] : UPDATE.e;}
+    ll operator[](szt id) const { return at(id); }
 
-    int merge(int p, int q) {
+    szt merge(szt p, szt q) {
         if (!p || !q) return p | q;
         ls[p] = merge(ls[p], ls[q]);
         rs[p] = merge(rs[p], rs[q]);
@@ -64,15 +55,17 @@ class SegTree {
         return p;
     }
 
-    int &discard(int &p, int L, int R) { return p = discard(p, 1, n, L, R); }
-    int &truncateSuf(int &p, int L) { return p = discard(p, 1, n, L, n); }
-    int &truncatePre(int &p, int R) { return p = discard(p, 1, n, 1, R); }
-    int &insert(int &p, int x) { return modify(p, x, 1);}
+    szt &discard(szt &p, szt L, szt R) { return p = discard(p, 1, n, L, R); }
+    szt &truncateSuf(szt &p, szt L) { return p = discard(p, 1, n, L, n); }
+    szt &truncatePre(szt &p, szt R) { return p = discard(p, 1, n, 1, R); }
+    szt &insert(szt &p, szt x) { return modify(p, x, 1);}
+
+    ll query(szt p, szt l, szt r) { return query(p, 1, n, l, r); }
 
   private:
-    int newNode() {
+    szt newNode() {
         if (!cache.empty()) {
-            int p = cache.back();
+            szt p = cache.back();
             cache.pop_back();
             ls[p] = rs[p] = pos[p] = 0;
             data[p] = UPDATE.e;
@@ -83,24 +76,33 @@ class SegTree {
         if (data.size() <= 1) newNode();
         return data.size() - 1;
     }
+
+    ll query(szt p, szt l, szt r, szt L, szt R) {
+        if (l > R || L > r) return UPDATE.e;
+        if (l >= L && r <= R) return calculate(p);
+        return UPDATE(query(Ls, L, R), query(Rs, L, R));
+    }
     
-    int modify(int p, int l, int r, int POS, ll x) {
-        assert(!p || p < (int) data.size());
+    szt modify(szt p, szt l, szt r, szt POS, ll x) {
+        assert(!p || p < (szt) data.size());
         if (!p) p = newNode();
         if (l == r) return data[p] = x, pos[p] = POS, p;
         POS <= mid ? ls[p] = modify(Ls, POS, x) : rs[p] = modify(Rs, POS, x);
         return update(p);
     }
     
-    int add(int p, int l, int r, int POS, ll x) {
-        assert(!p || p < (int) data.size());
-        if (!p) p = newNode();
+    szt add(szt p, szt l, szt r, szt POS, ll x) {
+        assert(!p || p < (szt) data.size());
+        if (!p) {
+            p = newNode();
+            if (l == r) return data[p] = x, pos[p] = POS, p;
+        }
         if (l == r) return data[p] += x, pos[p] = POS, p;
         POS <= mid ? ls[p] = add(Ls, POS, x) : rs[p] = add(Rs, POS, x);
         return update(p);
     }
 
-    int discard(int p, int l, int r, int L, int R) {
+    szt discard(szt p, szt l, szt r, szt L, szt R) {
         if (!p || l > R || L > r) return p;
         if (l >= L && r <= R) return discard(p), 0;
         ls[p] = discard(Ls, L, R);
@@ -108,10 +110,10 @@ class SegTree {
         return update(p);
     }
 
-    void discard(int p) {
+    void discard(szt p) {
         vi o(1, p);
-        for (int i = 0; i < (int) o.size(); i++) {
-            int u = o[i];
+        for (szt i = 0; i < (szt) o.size(); i++) {
+            szt u = o[i];
             if (!u) continue;
             o.push_back(ls[u]);
             o.push_back(rs[u]);
@@ -119,27 +121,19 @@ class SegTree {
         }
     }
 
-    ll update(int p) { 
+    ll update(szt p) { 
         if (!ls[p] && !rs[p]) return cache.push_back(p), 0;
         return data[p] = UPDATE(calculate(ls[p]), calculate(rs[p])), p; 
     }
-    ll calculate(int p) const { return pos[p] ? CALCULATE(pos[p], data[p]) : data[p]; }
+    ll calculate(szt p) const { return pos[p] ? CALCULATE(pos[p], data[p]) : data[p]; }
 
-    int n;
-    vi ls, rs, pos;
+    szt n;
+    vst ls, rs, pos;
     vll data;
     const Operation CALCULATE, UPDATE, MERGE;
-    vi cache;
+    vst cache;
 #undef Ls
 #undef Rs
 #undef mid
 };
-}
-
-
-int main() {
-    Vas::SegTree s(5, 0, Vas::MULTIPLE, Vas::ADD, Vas::ADD);
-    int rt = s.modify(1, 2);
-    s.modify(rt, 2, 3);
-    cout << s[rt] << "\n";
 }
