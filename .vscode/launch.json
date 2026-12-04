@@ -9,7 +9,7 @@
             "type": "cppdbg",
             "request": "launch",
             // "program": "${fileDirname}/${fileBasenameNoExtension}.exe",
-            "program": "${workspaceRoot}/run.exe",
+            "program": "${workspaceRoot}/tmp/run.exe",
             "args": [
                 "<",
                 "${workspaceFolder}/IO/in.in",

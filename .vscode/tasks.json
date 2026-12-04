@@ -18,7 +18,7 @@
                 "${file}",
                 "-o",
                 // "${fileDirname}/${fileBasenameNoExtension}.exe",
-                "${workspaceFolder}\\run.exe",
+                "${workspaceFolder}/tmp/run.exe",
                 "-Wshadow",
                 "-DLOCAL",
                 "-Wall",
