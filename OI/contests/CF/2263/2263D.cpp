@@ -2,6 +2,7 @@
 // Time    : 2026-12-04 12:20:15
 #include <algorithm>
 #include <iostream>
+#include <set>
 #include <string>
 #include <vector>
 using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
@@ -19,8 +20,59 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
+struct BitTree {
+    static szt lowbit(szt x) { return x & -x; }
+
+    szt n;
+    vll a;
+
+    BitTree(szt n) : n(n), a(n + 1) {}
+
+    void add(szt i, ll x) {
+        for (szt j = i; j <= n; j += lowbit(j)) {
+            a[j] += x;
+        }
+    }
+
+    ll query(szt r) {
+        ll res = 0;
+        for (szt j = min(r, n); j; j -= lowbit(j)) res += a[j];
+        return res;
+    }
+
+    ll query(szt l, szt r) { return query(r) - query(l - 1); }
+};
+
 auto Main(int = 0) {
-    return 0;
+    szt n;
+    cin >> n;
+    vst a(n + 1), order(n + 1);
+    for (szt i = 1; i <= n; i++) cin >> a[i];
+    for (szt i = 1; i <= n; i++) cin >> order[i];
+    BitTree t(n);
+    set<szt> s;
+    vst ans(n + 1);
+    for (szt _ = n; _; _--) {
+        szt i = order[_];
+        auto it = s.lower_bound(i);
+        szt st = i;
+        if (it != s.begin()) {
+            szt pre = *--it;
+            if (t.query(pre, i - 1) >= a[i]) {
+                st = pre;
+            } else {
+                s.insert(i);
+            }
+        } else s.insert(i);
+        t.add(i, a[i]);
+
+        while ((it = s.upper_bound(i)) != s.end() && t.query(st, *it - 1) >= a[*it]) {
+            s.erase(it);
+        }
+        ans[_] = s.size();
+    }
+    for (szt i = 1; i <= n; i++) cout << ans[i] - 1 << " ";
+    return "";
 }
 
 int main() {

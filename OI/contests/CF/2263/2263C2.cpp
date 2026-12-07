@@ -19,8 +19,43 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
+const szt M = 1e9 + 7;
+
 auto Main(int = 0) {
-    return 0;
+    szt n;
+    cin >> n;
+    vll a(n);
+    a[0] = 1;
+    vll left(n, -1);
+    for (szt i = 1; i <= n; i++) {
+        szt x;
+        cin >> x;
+        if (i * x < n) a[i * x]--;
+        if (szt t = i * (x + 1); t < n) a[t]++;
+        for (szt j = 0; j < x; j++) {
+            szt r = (j + 1) * i - 1, l = i * j;
+            if (l < n) Max(left[min(n - 1, r)], (ll) (i * j));
+        }
+    }
+    vst good;
+    for (szt i = 0; i < n; i++) {
+        if (i) a[i] += a[i - 1];
+        if (a[i] > 0) good.push_back(i);
+    }
+    
+    for (szt i = 1; i < n; i++) Max(left[i], left[i - 1]);
+
+    vst f(n + 1);
+    f[0] = 1;
+    for (szt i = 0; i < n; i++) {
+        if (a[i] > 0) {
+            szt l = i ? left[i - 1] : -1;
+            (f[i + 1] = f[i] + M - (~l ? f[l] : 0)) %= M;
+        }
+        (f[i + 1] += f[i]) %= M;
+    }
+    szt l = left[n - 1];
+    return (f[n] + M - (~l ? f[l] : 0)) % M;
 }
 
 int main() {
