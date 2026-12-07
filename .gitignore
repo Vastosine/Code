@@ -1,27 +1,11 @@
-*.exe
-1/
+tmp/
+.trash/
 OI/others/
 OI/CP-template
 IO/
 .cph/
 OI/luogu/make-problem/
 .gitignore
-/stress/
-plan/cache/
 ..cpp
-session_log/
-# 本地测试数据与临时抓取（2026-11-01）
 OI/luogu/data/
-plan/*.json
-plan/*cookies*
-
-# 个人材料临时解压（2026-11-02）
-tmp/
-# 抓取临时文件（2026-11-02）
-plan/*.html
-plan/*.txt
-stress/chain_*.txt
-stress/*.exe
-/chain_*.txt
-# Office 打开文件时生成的锁文件（2026-11-15）
-~$*
+*.exe
