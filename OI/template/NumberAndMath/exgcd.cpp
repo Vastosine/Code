@@ -22,6 +22,12 @@ ll exgcdN(ll a, ll b, ll &x, ll &y) {
     return g;
 }
 
+ll inv(ll x, ll n) {
+    ll p, q;
+    exgcdN(x, n, p, q);
+    return (p % n + n) % n;
+}
+
 int main() {
     for (ll a = -50; a <= 50; a++) {
         for (ll b = -50; b <= 50; b++) {
