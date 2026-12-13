@@ -18,11 +18,26 @@ template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., arg
 template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
+struct Edges {
+    vst head, nxt, w, to;
+    void addEdge(szt u, szt v, szt val) {
+        // if (~head[u]) nxt[head[u]] = w.size();
+        nxt.push_back(head[u]);
+        head[u] = w.size();
+        w.push_back(val);
+        to.push_back(v);
+    }
+
+    void assign(szt n) {
+        head.assign(n + 1, -1);
+    }
+} e;
 szt n;
 vst a, nxt, fa;
-vector<vector<pst>> e;
+// vector<vector<pii>> e;
 vst dep;
 vector<vst> f;
+
 
 szt getF(szt x) {
     return fa[x] = !fa[x] || fa[x] == x ? x : getF(fa[x]);
@@ -33,50 +48,55 @@ pst dp(szt x, szt ign) {
     dep[x] = 1;
     for (szt i = 0; i < o.size(); i++) {
         szt u = o[i];
-        for (auto &[v, id] : e[u]) {
+        for (szt j = e.head[u]; ~j; j = e.nxt[j]) {
+            szt v = e.to[j], id = e.w[j];
             if (id == ign || dep[v]) continue;
             o.push_back(v);
-            dep[v] = 1;
+            dep[v] = dep[u] + 1;
         }
     }
     for (szt i = o.size() - 1; ~i; i--) {
         szt u = o[i];
-        f[u][1] = a[u];
-        f[u][0] = 0;
-        for (auto &[v, id] : e[u]) {
-            if (dep[v] == dep[u] + 1) {
-                f[u][0] += max(f[v][0], f[v][1]);
-                f[u][1] += f[v][0];
+        f[1][u] = a[u];
+        f[0][u] = 0;
+        for (szt j = e.head[u]; ~j; j = e.nxt[j]) {
+            szt v = e.to[j], id = e.w[j];
+            if (dep[v] == dep[u] + 1 && id != ign) {
+                f[0][u] += max(f[0][v], f[1][v]);
+                f[1][u] += f[0][v];
             }
         }
     }
     for (szt u : o) dep[u] = 0;
-    return {f[x][0], f[x][1]};
+    return {f[0][x], f[1][x]};
 }
 
 szt solve(szt id) {
     auto [u, v] = dp(id, id);
     auto [p, q] = dp(nxt[id], id);
-    return max({u + p, u + q, v + p});
+    return max({min(u, q), min(v, p), min(u, p )});
 }
 
 auto Main(int = 0) {
     cin >> n;
-    assign(n + 1, a, e, nxt, dep, fa);
-    f.assign(n + 1, vst(2));
+    assign(n + 1, a, nxt, dep, fa);
+    f.assign(2, vst(n + 1));
+    e.assign(n);
     for (szt i = 1; i <= n; i++) {
         cin >> a[i];
         szt x;
         cin >> x;
-        e[i].push_back({x, i});
-        e[x].push_back({i, i});
+        e.addEdge(i, x, i);
+        e.addEdge(x, i, i);
+        // e[i].push_back({x, i});
+        // e[x].push_back({i, i});
         nxt[i] = x;
         fa[getF(i)] = getF(x);
     }
     vst d(n + 1);
     szt ans = 0;
     for (szt u = 1; u <= n; u++) {
-        if (u == getF(u)) {
+        if (u == fa[u]) {
             for (szt v = u; ; v = nxt[v]) {
                 d[u] = 1;
                 if (d[nxt[v]]) {
