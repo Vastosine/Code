@@ -8,12 +8,10 @@ mt19937_64 rng;
 ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
 
 int gen() {
-    szt n = 6;
-    cout << n << "\n";
-    for (szt i = 0; i < n; i++) {
-        cout << rnd(1, 4) << " ";
-    }
-    cout << "\n";
+    szt n = 15, m = 3;
+    for (szt i = 0; i < n; i++) cout << rnd(1, 3);
+    cout << " ";
+    for (szt i = 0; i < m; i++) cout << rnd(1, 3);
     return 0;
 }
 
@@ -26,6 +24,7 @@ int main() {
     cout << T << "\n";
     while (T--) {
         gen();
+        cout << "\n";
     }
     freopen("con", "w", stdout);
 }
