@@ -8,9 +8,12 @@ mt19937_64 rng;
 ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
 
 int gen() {
-    szt n = 2*3*5*7*11*13*5;
+    szt n = 6;
     cout << n << "\n";
-    for (szt i = 1; i <= n; i++) cout << i << " ";
+    for (szt i = 0; i < n; i++) {
+        cout << rnd(1, 4) << " ";
+    }
+    cout << "\n";
     return 0;
 }
 
@@ -19,7 +22,7 @@ int main() {
         fprintf(stderr, "freopen failed: %s\n", strerror(errno));
         return 1;
     }
-    szt T = 1;
+    szt T = 1000;
     cout << T << "\n";
     while (T--) {
         gen();
