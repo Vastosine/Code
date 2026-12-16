@@ -8,10 +8,9 @@ mt19937_64 rng;
 ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
 
 int gen() {
-    szt n = 15, m = 3;
-    for (szt i = 0; i < n; i++) cout << rnd(1, 3);
-    cout << " ";
-    for (szt i = 0; i < m; i++) cout << rnd(1, 3);
+    szt n = rnd(2, 5), m = rnd(2, 5);
+    cout << n << " " << m << "\n";
+    for (szt i = 0; i < n; i++) cout << rnd(0, m - 1) << " ";
     return 0;
 }
 
