@@ -1,19 +1,18 @@
 #include "../init.cpp"
 
-vst getNext(const string &s) {
+vst getPi(const string &s) {
     szt n = s.length();
-    vst nxt(n);
-    for (szt i = 1; i < n; i++) {
-        szt x = nxt[i - 1];
-        while (x && s[x] != s[i]) x = nxt[x - 1];
-        nxt[i] = x + (s[x] == s[i]);
+    vst pi(n);
+    for (szt i = 1, x = 0; i < n; i++) {
+        while (x && s[x] != s[i]) x = pi[x - 1];
+        pi[i] = x + (s[x] == s[i]);
     }
-    return nxt;
+    return pi;
 }
 
 vst KMP(const string &s, const string &t) {
     szt n = s.length(), m = t.length();
-    vst nxt = getNext(t);
+    vst nxt = getPi(t);
     vst ans;
     for (szt i = 0, j = 0; i < n; i++) {
         while (j && s[i] != t[j]) j = nxt[j - 1];
@@ -26,7 +25,7 @@ vst KMP(const string &s, const string &t) {
 int main() {
     string s, t;
     cin >> s >> t;
-    vst nxt = getNext(t);
+    vst nxt = getPi(t);
     vst ans = KMP(s, t);
     for (int i : ans) cout << i + 1 << "\n";
     for (int i : nxt) cout << i << " ";

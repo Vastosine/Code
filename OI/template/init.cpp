@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <iostream>
 #include <vector>
+#include <cstring>
 
 using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
 typedef unsigned long long szt; typedef vector<szt> vst; typedef pair<szt, szt> pst;
@@ -18,5 +19,30 @@ template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., arg
 template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
 template<typename T> void Unique(vector<T> &a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
 int popcnt(szt x) { return __builtin_popcountll(x); }
+
+const string IO_FOLDER = "D:/code/IO/";
+const string IN_IN = IO_FOLDER + "in.in";
+const string OUT_OUT = IO_FOLDER + "out.out";
+const string ANS_OUT = IO_FOLDER + "ans.out";
+const string CON = "con";
+
+bool open(const string &file, bool write) {
+    if (!freopen(file.c_str(), write ? "w" : "r", stdout)) {
+        cerr << "freopen failed: " << strerror(errno) << "\n";
+        return false;
+    }
+    return true;
+}
+
+// mode = 0 : read
+// mode = 1 : write
+// mode = 2 : read & write
+bool open(const string &file = "con", int mode = 2) {
+    bool ret = true;
+    if (!(mode & 1)) ret &= open(file, false);
+    if (mode) ret &= open(file, true);
+    return ret;
+}
+
 
 #endif
