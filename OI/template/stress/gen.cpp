@@ -1,5 +1,6 @@
 #include "../init.cpp"
-#include "../Utilty/random.hpp"
+#include "../Utilty/random.cpp"
+#include "../Utilty/file.cpp"
 using namespace std;
 
 szt gen() {
@@ -17,5 +18,5 @@ int main() {
         while (c--) cout << "\n";
     }
     open();
-    freopen("con", "w", stdout);
+    return 0;
 }

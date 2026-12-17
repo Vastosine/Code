@@ -64,7 +64,7 @@ auto Main(int = 0) {
 }
 
 int main() {
-    ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    // ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
     const string OUT[2] = {"NO", "YES"}; init(); int C = 1;
     cin >> C;
     for (int c = 0; c < C; c++) {
