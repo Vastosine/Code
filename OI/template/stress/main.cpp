@@ -1,6 +1,7 @@
 #include "../init.cpp"
 #include "../Utilty/random.cpp"
 #include "../Utilty/file.cpp"
+#include "../Utilty/log.cpp"
 
 namespace Brute {
 #include "brute.cpp"
@@ -49,12 +50,12 @@ int main() {
     for (szt i = 0; i < T; i++) {
         szt cur = i + seed;
         if (!solve(cur)) {
-            cerr << "Wrong Answer Occured! see the log file for more informations(" << LOG_OUT << ").\n";
-            freopen(LOG_OUT.c_str(), "a", stderr);
-            cerr << "Wrong Answer in test " << i + 1 << " with seed of " << cur << "\n";
+            LOG("Wrong Answer in test ", i + 1, " with seed of ", cur);
+            // freopen(LOG_OUT.c_str(), "a", stderr);
+            // cerr << "Wrong Answer in test " << i + 1 << " with seed of " << cur << "\n";
             return 1;
         }
     }
-    cerr << "All tests Passed!\n";
+    LOG("All tests Passed!");
     return 0;
 }
