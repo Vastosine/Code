@@ -45,8 +45,9 @@ vector<ll> rndArray(szt &n, ll l, ll r) { return rndArray(n, l, r, rnd); }
 
 class GenTree {
   public:
-    GenTree(szt n, ll l = 1, ll r = 1) : n(n), l(l), r(r), fa(n), sz(n, 1), e(n) {
+    GenTree(szt n, ll l = 1, ll r = 1, bool toBuild = true) : n(n), l(l), r(r), fa(n), sz(n, 1), e(n) {
         for (szt i = 0; i < n; i++) fa[i] = i;
+        if (toBuild) build();
     }
 
     // 混合多种形状：链 / 星 / 随机父亲 / 偏深 / Prüfer 均匀 / 毛毛虫
@@ -74,6 +75,15 @@ class GenTree {
             for (auto [v, w] : e[u])
                 if (u < v) res.push_back({u + index, v + index, w});
         return res;
+    }
+
+    // 输出 n-1 条边，节点编号从 1 开始；withWeight 为 true 时同时输出边权
+    void print(bool withWeight = false, szt index = 1) const {
+        for (auto [u, v, w] : edges(index)) {
+            cout << u << " " << v;
+            if (withWeight) cout << " " << w;
+            cout << "\n";
+        }
     }
 
   private:

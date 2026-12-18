@@ -4,8 +4,9 @@
 using namespace std;
 
 szt gen() {
-    szt n = rnd(3, 7);
-    cout << GenTree(n, 0, 0x7fffffff).edges();
+    szt n = rnd(80, 100);
+    cout << n << "\n";
+    GenTree(n, 0, rnd(1, 0x7fffffff)).print(1);
     return 0;
 }
 

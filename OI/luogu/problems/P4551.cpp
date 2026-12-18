@@ -86,6 +86,7 @@ string toBinString(szt x) {
         s += (x & 1) + '0';
         x >>= 1;
     }
+    Reverse(s);
     // if (s.empty()) s += '0';
     return string(32 - s.size(), '0') + s;
 }
@@ -103,11 +104,11 @@ szt greaterBin(szt x) {
 szt solve(const vst &a) {
     Trie t({}, BIN_MAP);
     for (szt i : a) t.insert(toBinString(i));
-    szt y = greaterBin(a.back()) >> 1, x = y;
+    szt y = greaterBin(a.back() + 1) >> 1, x = y;
     auto check = [&] (szt x) {
         if (x <= a.back()) return true;
         for (szt p : a) {
-            if (t.hasPre(toBinString((p ^ x) / y))) return true;
+            if (t.hasPre(toBinString((p ^ x)).substr(0, 32 - __lg(y)))) return true;
         }
         return false;
     };
