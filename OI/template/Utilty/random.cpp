@@ -5,6 +5,7 @@
 #include <random>
 #include <vector>
 #include <set>
+#include <tuple>
 
 mt19937_64 rng;
 ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
@@ -42,46 +43,121 @@ vector<ll> rndArray(szt &n, ll l, ll r, F &&f) {
 }
 vector<ll> rndArray(szt &n, ll l, ll r) { return rndArray(n, l, r, rnd); }
 
-class genTree {
+class GenTree {
   public:
-    genTree(szt n, szt l = 1, szt r = 1) : n(n), l(l), r(r), fa(n, -1), e(n) {}
+    GenTree(szt n, ll l = 1, ll r = 1) : n(n), l(l), r(r), fa(n), sz(n, 1), e(n) {
+        for (szt i = 0; i < n; i++) fa[i] = i;
+    }
 
+    // 混合多种形状：链 / 星 / 随机父亲 / 偏深 / Prüfer 均匀 / 毛毛虫
     void build() {
-        szt roll = rnd(0, 9);
-        if (roll == 0) {
-            for (szt i = 1; i < n; i++) {
-                addEdge(i - 1, i);
-            }
-        } else if (roll == 1) {
-            for (szt i = 1; i < n; i++) {
-                addEdge(0, i);
-            }
+        for (szt i = 0; i < n; i++) fa[i] = i, sz[i] = 1, e[i].clear();
+        if (n <= 1) return;
+        switch (rnd(0, 5)) {
+        case 0: buildChain(); break;
+        case 1: buildStar(); break;
+        case 2: buildRandomParent(); break;
+        case 3: buildDeep(); break;
+        case 4: buildPrufer(); break;
+        default: buildCaterpillar(); break;
         }
-        for (szt i = 1; i < n; i++) {
-            szt u = rnd(0, n - 1), v = rnd(0, n - 1);
-        }
+    }
+
+    const vector<vector<pair<szt, ll>>> &adj() const { return e; }
+    const szt &size() const { return n; }
+
+    // 返回 n-1 条无向边，每条只出现一次，格式为 (u, v, w)
+    vector<tuple<szt, szt, ll>> edges(szt index = 1) const {
+        vector<tuple<szt, szt, ll>> res;
+        if (n > 0) res.reserve(n - 1);
+        for (szt u = 0; u < n; u++)
+            for (auto [v, w] : e[u])
+                if (u < v) res.push_back({u + index, v + index, w});
+        return res;
     }
 
   private:
     bool addEdge(szt u, szt v) {
-        if (getFa(u) == getFa(v)) return false;
-        szt w = rnd(l, r);
+        szt ru = getFa(u), rv = getFa(v);
+        if (ru == rv) return false;
+        if (sz[ru] < sz[rv]) swap(ru, rv);
+        fa[rv] = ru;
+        sz[ru] += sz[rv];
+        ll w = rnd(l, r);
         e[u].push_back({v, w});
         e[v].push_back({u, w});
         return true;
     }
 
     szt getFa(szt u) {
-        return fa[u] = ~fa[u] ? u : fa[u] == u ? u : getFa(fa[u]);
+        return fa[u] == u ? u : fa[u] = getFa(fa[u]);
     }
 
-    szt merge(szt u, szt v) {
-        return fa[getFa(v)] = getFa(u);
+    vector<szt> shuffledNodes() const {
+        vector<szt> p(n);
+        for (szt i = 0; i < n; i++) p[i] = i;
+        shuffle(p.begin(), p.end(), rng);
+        return p;
     }
 
-    szt n, l, r;
-    vst fa;
-    vector<vector<pst>> e;
+    void buildChain() {
+        auto p = shuffledNodes();
+        for (szt i = 1; i < n; i++) addEdge(p[i - 1], p[i]);
+    }
+
+    void buildStar() {
+        szt c = (szt)rnd(0, (ll)n - 1);
+        for (szt i = 0; i < n; i++)
+            if (i != c) addEdge(c, i);
+    }
+
+    void buildRandomParent() {
+        for (szt i = 1; i < n; i++) addEdge((szt)rnd(0, (ll)i - 1), i);
+    }
+
+    void buildDeep() {
+        for (szt i = 1; i < n; i++) {
+            if (rnd(0, 99) < 70) addEdge(i - 1, i);
+            else addEdge((szt)rnd(0, (ll)i - 1), i);
+        }
+    }
+
+    void buildPrufer() {
+        if (n == 2) {
+            addEdge(0, 1);
+            return;
+        }
+        vector<szt> seq(n - 2), deg(n, 1);
+        for (auto &x : seq) {
+            x = (szt)rnd(0, (ll)n - 1);
+            deg[x]++;
+        }
+        set<szt> leaves;
+        for (szt i = 0; i < n; i++)
+            if (deg[i] == 1) leaves.insert(i);
+        for (szt x : seq) {
+            szt leaf = *leaves.begin();
+            leaves.erase(leaves.begin());
+            addEdge(leaf, x);
+            if (--deg[x] == 1) leaves.insert(x);
+        }
+        auto it = leaves.begin();
+        szt u = *it++;
+        addEdge(u, *it);
+    }
+
+    void buildCaterpillar() {
+        auto p = shuffledNodes();
+        szt k = (szt)rnd(1, (ll)n);
+        for (szt i = 1; i < k; i++) addEdge(p[i - 1], p[i]);
+        for (szt i = k; i < n; i++)
+            addEdge(p[(szt)rnd(0, (ll)k - 1)], p[i]);
+    }
+
+    szt n;
+    ll l, r;
+    vst fa, sz;
+    vector<vector<pair<szt, ll>>> e;
 };
 
 #endif

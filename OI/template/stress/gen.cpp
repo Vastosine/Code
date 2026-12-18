@@ -4,13 +4,8 @@
 using namespace std;
 
 szt gen() {
-    szt n = rnd(3, 7), m = rnd(3, 10);
-    cout << n << "\n";
-    set<string> s;
-    while (s.size() < n) {
-        s.insert(rndString(rnd(1, m), 'a', 'c'));
-    }
-    for (auto &i : s) cout << i << "\n";
+    szt n = rnd(3, 7);
+    cout << GenTree(n, 0, 0x7fffffff).edges();
     return 0;
 }
 
