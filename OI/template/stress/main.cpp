@@ -17,8 +17,8 @@ namespace Test {
 #define CF(x) XSTR(D:/code/OI/codeforces/x.cpp)
 #define CFContest(x, y) XSTR(D:/code/OI/contests/CF/x/x##y.cpp)
 // #include "test.cpp"
-// #include luogu(P2292)
-#include CFContest(2297, D1)
+#include luogu(P3294)
+// #include CFContest(2297, D1)
 #undef XSTR
 #undef luogu
 #undef CF
@@ -44,11 +44,13 @@ bool solve(szt seed) {
     return !result;
 }
 
+const szt M = 1e9 + 7;
+
 int main() {
-    szt T = 1;
+    szt T = 100;
     szt seed = time(0);
     for (szt i = 0; i < T; i++) {
-        szt cur = i + seed;
+        szt cur = i * M + seed;
         if (!solve(cur)) {
             LOG("Wrong Answer in test ", i + 1, " with seed of ", cur);
             // freopen(LOG_OUT.c_str(), "a", stderr);

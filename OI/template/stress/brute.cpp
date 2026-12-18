@@ -1,5 +1,5 @@
-// Problem : $name$ $url$
-// Time    : $date$ $time$
+// Problem : P4551 最长异或路径 https://www.luogu.com.cn/problem/P4551
+// Time    : 2026-12-18 13:41:46
 #include <algorithm>
 #include <iostream>
 #include <string>
@@ -20,53 +20,42 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
-const int M = 1e9 + 7;
-
-ll qpow(ll x, ll n, int m = M) {
-    x = (x % m + m) % m;
-    ll res = 1;
-    while (n) {
-        if (n & 1) (res *= x) %= m;
-        x = x * x % m;
-        n >>= 1;
-    }
-    return res % m;
-}
-
-vst F(szt x, szt m) {
-	vst p;
-	while (x) {
-		p.push_back(x % m);
-		x /= m;
-	}
-	return p;
-}
-
 auto Main(int = 0) {
-	szt n, m;
-	cin >> n >> m;
-	vst a(n);
-	cin >> a;
-	szt N = qpow(m, n);
-	szt ans = 0;
-	for (szt i = 0; i < N; i++) {
-		vst p = F(i, m);
-		p.resize(n);
-		szt s = 0;
-		for (auto x : p) s += x;
-		szt res = 0;
-		for (szt j = 0; j < n; j++) {
-			res += (a[j] + s - p[j]) % m;
-		}
-		Max(ans, res);
-	}
-	return ans;
+    szt n;
+    cin >> n;
+    vector<vector<pst>> e(n + 1);
+    for (szt i = 1; i < n; i++) {
+        szt u, v, w;
+        cin >> u >> v >> w;
+        e[u].push_back({v, w});
+        e[v].push_back({u, w});
+    }
+    vst s(n + 1, -1), o(1, 1);
+    s[1] = 0;
+    for (szt i = 0; i < o.size(); i++) {
+        szt u = o[i];
+        for (auto &[v, w] : e[u]) {
+            if (!~s[v]) {
+                s[v] = s[u] ^ w;
+                o.push_back(v);
+            }
+        }
+    }
+    s.erase(s.begin());
+    Unique(s);
+    szt ans = 0;
+    for (szt i : s) {
+        for (szt j : s) {
+            Max(ans, i ^ j);
+        }
+    }
+    return ans;
 }
 
 int main() {
-    // ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
     const string OUT[2] = {"NO", "YES"}; init(); int C = 1;
-    cin >> C;
+    // cin >> C;
     for (int c = 0; c < C; c++) {
         [[maybe_unused]] auto ans = Main(c);
         cout << ans << "\n";

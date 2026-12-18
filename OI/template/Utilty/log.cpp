@@ -1,5 +1,7 @@
 #include <ctime>
+#include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include "../Utilty/file.cpp"
 
@@ -14,17 +16,23 @@ string now_str() {
     return buf;
 }
 
+static ofstream log_file;
+
 void log_init() {
     static bool inited = false;
     if (!inited) {
-        freopen(LOG_OUT.c_str(), "a", stderr);
+        log_file.open(LOG_OUT.c_str(), ios::app);
         inited = true;
     }
 }
 
 template<typename... Args> void LOG(Args &&...args) {
     log_init();
-    cerr << "[" << now_str() << "] ";
-    ((cerr << args), ...);   // 用 << 折叠；逗号折叠 (args, ...) 只会得到最后一个参数
-    cerr << '\n';
+    ostringstream oss;
+    oss << "[" << now_str() << "] ";
+    ((oss << args), ...);   // 用 << 折叠；逗号折叠 (args, ...) 只会得到最后一个参数
+    string msg = oss.str();
+    cerr << msg << '\n';
+    log_file << msg << '\n';
+    log_file.flush();
 }
