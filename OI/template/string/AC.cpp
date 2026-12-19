@@ -21,14 +21,20 @@ class AC : Trie {
     }
 
     vst run(const string &s) {
+        return run(vector<string>{s});
+    }
+
+    vst run(const vector<string> &ss) {
         if (fail.size() != e.size()) build();
-        szt cur = ROOT;
         vst ans(cnt), stroke(e.size());
-        for (char c : s) {
-            szt i = map(c);
-            while (cur && !e[cur][i]) cur = fail[cur];
-            if (e[cur][i]) cur = e[cur][i];
-            stroke[cur]++;
+        for (auto &s : ss) {
+            szt cur = ROOT;
+            for (char c : s) {
+                szt i = map(c);
+                while (cur && !e[cur][i]) cur = fail[cur];
+                if (e[cur][i]) cur = e[cur][i];
+                stroke[cur]++;
+            }
         }
         vst o(1, ROOT);
         for (szt i = 0; i < o.size(); i++) {
@@ -47,19 +53,3 @@ class AC : Trie {
   private:
     vst fail;
 };
-
-int main() {
-    szt n;
-    cin >> n;
-    vector<string> t(n);
-    for (auto &i : t) cin >> i;
-    string s;
-    cin >> s;
-    AC a(t);
-    // a.build();
-    vst ans = a.run(s);
-    for (auto i : ans) cout << i << "\n";
-    // szt res = 0;
-    // for (auto i : ans) res += !!i;
-    // cout << res;
-}

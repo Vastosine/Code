@@ -4,9 +4,10 @@
 using namespace std;
 
 szt gen() {
-    szt n = rnd(80, 100);
+    szt n = rnd(3, 6);
     cout << n << "\n";
-    GenTree(n, 0, rnd(1, 0x7fffffff)).print(1);
+    for (auto &i : rndStrings(n, {3, 5}, 1, '0', '1')) cout << i << '\n';
+    // GenTree(n, 0, rnd(1, 0x7fffffff)).print(1);
     return 0;
 }
 

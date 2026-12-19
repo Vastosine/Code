@@ -17,7 +17,7 @@ string rndString(szt n, char l = 'a', char r = 'z') {
     return s;
 }
 
-vector<string> rndstrings(szt n, pst len, bool distinct = false, char l = 'a', char r = 'z') {
+vector<string> rndStrings(szt n, pst len, bool distinct = false, char l = 'a', char r = 'z') {
     if (distinct) {
         set<string> ans;
         while (ans.size() < n) ans.insert(rndString(rndp(len), l, r));
