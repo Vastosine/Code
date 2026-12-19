@@ -47,6 +47,7 @@ pre {
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 pre code { background: transparent; padding: 0; font-size: inherit; white-space: pre-wrap; }
+.skeleton pre { font-size: 7.3pt; line-height: 1.25; }
 .note { font-size: 7.9pt; color: #3d4652; margin: .3mm 0 .6mm; }
 .warn {
   margin: 1.5mm 0 .5mm; padding: 1.5mm 2.1mm; background: #fff7e6;
@@ -94,29 +95,48 @@ pre code { background: transparent; padding: 0; font-size: inherit; white-space:
 </div>
 </section>
 
-<section>
+<section class="skeleton">
 <h2><span class="num">C</span>缺省源骨架（C++14）</h2>
 <pre><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
-typedef long long ll;
-const int INF = 0x3f3f3f3f;
-const ll LINF = (1LL &lt;&lt; 60);
+typedef long long ll; typedef vector&lt;bool&gt; vb; typedef vector&lt;ll&gt; vll;
+typedef pair&lt;ll, ll&gt; pll; typedef unsigned long long szt;
+typedef vector&lt;szt&gt; vst; typedef pair&lt;szt, szt&gt; pst;
+const ll INF = 1ll &lt;&lt; 60;
+const int inf = 0x3fffffff;
+template&lt;typename A, typename B&gt;
+istream &amp;operator&gt;&gt;(istream &amp;in, pair&lt;A, B&gt; &amp;a) { return in &gt;&gt; a.first &gt;&gt; a.second; }
+template&lt;typename T&gt;
+istream &amp;operator&gt;&gt;(istream &amp;in, vector&lt;T&gt; &amp;a) { for (T &amp;x : a) in &gt;&gt; x; return in; }
+template&lt;typename T&gt;
+ostream &amp;operator&lt;&lt;(ostream &amp;out, const vector&lt;T&gt; &amp;a) {
+    for (szt i = 0; i &lt; a.size(); i++) out &lt;&lt; (i ? " " : "") &lt;&lt; a[i];
+    return out;
+}
+template&lt;typename T&gt; void Sort(vector&lt;T&gt; &amp;a) { sort(a.begin(), a.end()); }
+template&lt;typename T, typename C&gt; void Sort(vector&lt;T&gt; &amp;a, C cmp) { sort(a.begin(), a.end(), cmp); }
+template&lt;typename... Args&gt; void assign(szt n, vector&lt;Args&gt; &amp;...args) {
+    using expander = int[];
+    (void)expander{0, ((void)args.assign(n, {}), 0)...};
+}
+void init() {}
+auto Main(int = 0) { return 0; }
 
 int main() {
 #ifdef LOCAL
-    freopen(&quot;in.in&quot;, &quot;r&quot;, stdin);
-    freopen(&quot;out.out&quot;, &quot;w&quot;, stdout);
+    freopen("in.in", "r", stdin);
+    freopen("out.out", "w", stdout);
 #endif
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    int T = 1;
-    // cin &gt;&gt; T;                      // 多测时打开
-    while (T--) {
-        // solve();
+    ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    const string OUT[2] = {"NO", "YES"}; init(); int T = 1;
+    cin &gt;&gt; T;                        // 单测题注释掉这一行
+    for (int c = 0; c &lt; T; c++) {
+        auto ans = Main(c);
+        cout &lt;&lt; ans &lt;&lt; "\n";
+        // cout &lt;&lt; OUT[ans] &lt;&lt; "\n";
     }
     return 0;
 }</code></pre>
-<p class="note">freopen 用相对路径：把 <code>in.in</code> 放在 exe（源码所在）目录。评测机不会定义 <code>LOCAL</code>，所以提交时这整段代码无需删改。多测题打开 <code>// cin &gt;&gt; T;</code> 的注释，单测题保持 <code>T = 1</code>。</p>
 </section>
 
 <section class="templates">

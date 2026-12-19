@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>快速对拍模板 · stress.bat</title>
+<style>
+@page { size: A4; margin: 9mm 10mm 9mm 10mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+  font-size: 8.7pt; line-height: 1.4; color: #14171c;
+}
+header {
+  border-bottom: 2.2pt solid #1f5fa8; padding-bottom: 1.8mm; margin-bottom: 2.2mm;
+}
+h1 { margin: 0; font-size: 16pt; letter-spacing: .3pt; color: #12365f; }
+.sub { margin: .9mm 0 0; font-size: 8.2pt; color: #4b5563; }
+.notes {
+  background: #f4f8fd; border: .4pt solid #cddaea; border-left: 2.2pt solid #1f5fa8;
+  border-radius: 1mm; padding: 1.5mm 2.1mm; margin: 0 0 2.2mm; font-size: 8.2pt;
+}
+.notes ul { margin: .25mm 0 .25mm 4.4mm; padding: 0; }
+.notes li { margin: .4mm 0; }
+code {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 8pt; background: #eef2f7; padding: .05mm .6mm; border-radius: .5mm;
+  white-space: nowrap;
+}
+pre {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 7.35pt; line-height: 1.30; margin: 0;
+  padding: 1.8mm 2.2mm; background: #f8fafd; border: .4pt solid #cddaea;
+  border-left: 2pt solid #1f5fa8; border-radius: 1mm;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+pre code { background: transparent; padding: 0; font-size: inherit; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>快速对拍模板 · stress.bat</h1>
+  <p class="sub">Windows 批处理 / Dev-C++ · 自动编译 · 默认 C++14 · 与 gen.cpp / main.cpp / brute.cpp 放在同一目录</p>
+</header>
+<div class="notes">
+<ul>
+<li>脚本自动用 <code>g++ -std=c++14 -O2</code> 编译三个 <code>.cpp</code>（不带 <code>-DLOCAL</code>），然后循环对拍。</li>
+<li>用法：双击，或 <code>stress.bat</code>（默认 1000 组）、<code>stress.bat 5000</code>（指定组数）。</li>
+<li>自动查找默认 Dev-C++ 路径下的 <code>g++.exe</code>，找不到再查 PATH；仍失败就编辑顶部 <code>GXX</code>。编译参数在 <code>CXXFLAGS</code>。</li>
+<li><b>生成器必须自己给随机数播种</b>（chrono / random_device），否则每次运行 <code>gen.exe</code> 都生成同一组数据。</li>
+<li>默认 <code>GEN_STDOUT=1</code>：<code>gen.cpp</code> 把输入写到 stdout。若生成器自己用 <code>freopen/open</code> 写文件：设 <code>GEN_STDOUT=0</code>，并把 <code>IN</code> 改成它写的那个完整路径。</li>
+<li>输出用 <code>fc</code> 文本比较（忽略末尾换行差异）；WA 时保留 <code>in.in / out.out / ans.out</code>，并显示 <code>fc</code> 差异。</li>
+</ul>
+</div>
+<pre><code>@echo off
+setlocal
+cd /d &quot;%~dp0&quot;
+
+rem ============================================================
+rem  Quick stress test for Windows / Dev-C++
+rem  Put this file next to: gen.cpp  main.cpp  brute.cpp
+rem  The script compiles them with: g++ -std=c++14 -O2
+rem  (no -DLOCAL, so their LOCAL freopen blocks are inactive)
+rem  Then loops:
+rem    gen.exe &gt; in.in
+rem    main.exe &lt; in.in &gt; out.out
+rem    brute.exe &lt; in.in &gt; ans.out
+rem  Usage: double-click, or: stress.bat [test_count]
+rem  Default count = 1000.  On WA, in.in / out.out / ans.out remain.
+rem
+rem  gen.cpp must write the input to stdout (default) and MUST seed its
+rem  own RNG inside main (chrono / random_device); otherwise every run
+rem  produces the same test.
+rem  If gen.exe writes the input file itself (freopen/open) instead:
+rem  set GEN_STDOUT=0 below and set IN to that exact file.
+rem  If g++ is not found, edit the GXX line below.
+rem ============================================================
+
+set &quot;GXX=&quot;
+rem e.g. set &quot;GXX=C:\Program Files (x86)\Dev-Cpp\MinGW64\bin\g++.exe&quot;
+if not defined GXX (
+    for %%p in (
+        &quot;C:\Program Files (x86)\Dev-Cpp\MinGW64\bin\g++.exe&quot;
+        &quot;C:\Program Files\Dev-Cpp\MinGW64\bin\g++.exe&quot;
+        &quot;C:\Program Files (x86)\Dev-Cpp\MinGW32\bin\g++.exe&quot;
+        &quot;C:\Program Files\Dev-Cpp\MinGW32\bin\g++.exe&quot;
+    ) do (
+        if not defined GXX if exist &quot;%%~p&quot; set &quot;GXX=%%~p&quot;
+    )
+)
+if not defined GXX (
+    for /f &quot;delims=&quot; %%p in (&#x27;where g++ 2^&gt;nul&#x27;) do if not defined GXX set &quot;GXX=%%p&quot;
+)
+if not defined GXX (
+    echo [ERROR] g++.exe not found. Set GXX at the top of this file.
+    pause
+    exit /b 1
+)
+for %%i in (&quot;%GXX%&quot;) do set &quot;PATH=%%~dpi;%PATH%&quot;
+
+rem 1 = gen.cpp prints the input to stdout; 0 = gen.cpp writes IN itself
+set &quot;GEN_STDOUT=1&quot;
+
+set &quot;CXXFLAGS=-std=c++14 -O2&quot;
+set &quot;IN=in.in&quot;
+set &quot;OUT=out.out&quot;
+set &quot;ANS=ans.out&quot;
+
+set &quot;tests=%~1&quot;
+if &quot;%tests%&quot;==&quot;&quot; set &quot;tests=1000&quot;
+
+for %%f in (gen.cpp main.cpp brute.cpp) do (
+    if not exist &quot;%%f&quot; (
+        echo [ERROR] Missing %%f in this folder.
+        pause
+        exit /b 1
+    )
+)
+
+echo Compiler: %GXX%
+echo Compiling gen.cpp ...
+&quot;%GXX%&quot; %CXXFLAGS% -o gen.exe gen.cpp
+if errorlevel 1 goto :compilefail
+echo Compiling main.cpp ...
+&quot;%GXX%&quot; %CXXFLAGS% -o main.exe main.cpp
+if errorlevel 1 goto :compilefail
+echo Compiling brute.cpp ...
+&quot;%GXX%&quot; %CXXFLAGS% -o brute.exe brute.cpp
+if errorlevel 1 goto :compilefail
+
+echo Running %tests% tests...
+set /a i=0
+
+:loop
+set /a i+=1
+
+if &quot;%GEN_STDOUT%&quot;==&quot;1&quot; (
+    gen.exe &gt; &quot;%IN%&quot;
+) else (
+    gen.exe
+)
+if errorlevel 1 goto :genfail
+
+main.exe &lt; &quot;%IN%&quot; &gt; &quot;%OUT%&quot;
+if errorlevel 1 goto :runfail
+
+brute.exe &lt; &quot;%IN%&quot; &gt; &quot;%ANS%&quot;
+if errorlevel 1 goto :runfail
+
+fc &quot;%OUT%&quot; &quot;%ANS%&quot; &gt;nul
+if errorlevel 2 goto :iofail
+if errorlevel 1 goto :wa
+
+if %i% lss %tests% goto :loop
+
+echo.
+echo All %tests% tests passed.
+pause
+exit /b 0
+
+:compilefail
+echo.
+echo [ERROR] Compilation failed.
+pause
+exit /b 1
+
+:genfail
+echo.
+echo [ERROR] gen.exe failed at test %i%.
+pause
+exit /b 1
+
+:runfail
+echo.
+echo [ERROR] main.exe or brute.exe returned non-zero at test %i%.
+echo See %IN%, %OUT%, %ANS%.
+pause
+exit /b 1
+
+:wa
+echo.
+echo [WA] test %i%: output differs.
+echo Input: %IN%
+echo Solution: %OUT%
+echo Brute: %ANS%
+echo --- fc output ---
+fc &quot;%OUT%&quot; &quot;%ANS%&quot;
+pause
+exit /b 1
+
+:iofail
+echo.
+echo [ERROR] cannot compare %OUT% and %ANS% at test %i%.
+pause
+exit /b 1
+</code></pre>
+</body>
+</html>
