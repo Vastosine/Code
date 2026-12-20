@@ -1,115 +1,183 @@
-#include <cstdio>
+// Problem : P3311 [SDOI2014] 数数 https://www.luogu.com.cn/problem/P3311
+// Time    : 2026-12-19 20:27:23
 #include <algorithm>
-#include <cstdlib>
-#include <queue>
-#include <string>
 #include <iostream>
+#include <string>
 #include <vector>
+using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
+typedef unsigned long long szt; typedef vector<szt> vst; typedef pair<szt, szt> pst;
+[[maybe_unused]] const ll INF = 1ll << 60; [[maybe_unused]] const int inf = 0x3fffffff;
+template<typename A, typename B> istream &operator>>(istream &in, pair<A, B> &a) { return in >> a.first >> a.second; }
+template<typename T> istream &operator>>(istream &in, vector<T> &a) { for (T &x : a) in >> x; return in; }
+template<typename T> ostream &operator<<(ostream &out, const vector<T> &a) { for (szt i = 0; i < a.size(); i++) out << (i ? " " : "") << a[i]; return out; }
+template<typename T> ostream &operator<<(ostream &out, const vector<vector<T>> &a) { for (szt i = 0; i < a.size(); i++) out << (i ? "\n" : "") << a[i]; return out; }
+template<typename T> void Sort(vector<T> &a) { sort(a.begin(), a.end()); }
+template<typename T, typename C> void Sort(vector<T> &a, C cmp) { sort(a.begin(), a.end(), cmp); }
+template<typename T> void Unique(T &&a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
+template<typename T> void Reverse(T &&a) { reverse(a.begin(), a.end()); }
+template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., args.assign(n, {})); }
+template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
+int popcnt(szt x) { return __builtin_popcountll(x); }
+void init() {}
 
-using std::vector;
-using std::string;
-
-using namespace std;
-struct ACAutomaton {
-	struct Node {
-		int a[2];
-		int fail;
-		bool cnt;
-		int dep;
-		Node(int d = 0) {
-			a[0] = a[1] = fail = cnt = 0;
-			dep = d;
-		}
-
-		int &operator[](int x) {
-			return a[x];
-		}
-	};
-	static const int root = 1;
-	vector<Node> a;
-	ACAutomaton() {
-		a.clear();
-		a.assign(2, {});
-	}
-
-	void insert(const string &s) {
-		int p = root;
-		for (int i : s) {
-			i -= '0';
-			if (!a[p][i]) 
-				a.push_back({a[p].dep + 1}), a[p][i] = a.size() - 1;
-			p = a[p][i];
-		}
-		a[p].cnt = true;
-	}
-
-	void build() {
-		int p = root;
-		std::queue<int> q;
-		for (int i = 0; i < 2; i++) {
-			if (a[p][i]) {
-				a[a[p][i]].fail = p;
-				q.push(a[p][i]);
-			}
-		}   
-		while (!q.empty()) {
-			p = q.front();
-			q.pop();
-			for (int i = 0; i < 2; i++) {
-				if (a[p][i]) {
-					a[a[p][i]].fail = a[a[p].fail][i], q.push(a[p][i]);
-				} else {
-					a[p][i] = a[a[p].fail][i];
-				}
-			}
-			for (int j = p; j > root; j = a[j].fail) {
-				if (a[j].cnt) {
-					a[p].cnt = true;
-					break;
-				}
-			}
-		}
-	}
-
-	vector<bool> vis, f;
-
-	bool dfs(int x) {
-		if (a[x].cnt) return false;
-		vis[x] = true;
-		f[x] = true;
-		for (int i = 0; i < 2; i++) {
-			if (vis[a[x][i]]) {
-		        cout << "TAK";
-                return true;
-			}
-			if (!a[a[x][i]].cnt && !f[a[x][i]]) {
-				if (dfs(a[x][i])) return true;
-			}
-		}
-		vis[x] = false;
-        return false;
-	}
-
-	void find() {
-		vis.assign(a.size(), false);
-		f.assign(a.size(), false);
-		if (!dfs(root)) cout << "NIE";
-	}
+struct CharMap {
+    int (*map)(char);
+    szt size;
+    CharMap(int (*map)(char), szt size) : map(map), size(size) {}
+    szt operator()(char c) const { return map(c); }
 };
-void P2444() {
-	int n;
-    ACAutomaton a;
-    cin >> n;
-	for (int i = 0; i < n; i++) {
-		string s;
-		std::cin >> s;
-		a.insert(s);
-	}
+const CharMap LOWERCASE_MAP = CharMap([](char c) { return c - 'a'; }, 26);
+const CharMap UPPERCASE_MAP = CharMap([](char c) { return c - 'A'; }, 26);
+const CharMap ALL_MAP = CharMap([](char c) { return (int) c; }, 256);
+const CharMap BIN_MAP = CharMap([](char c) { return (int) c - '0'; }, 2);
+const CharMap DIG_MAP = CharMap([](char c) { return (int) c - '0'; }, 10);
+
+class Trie {
+  public:
+    Trie(const vector<string> &strs = {}, CharMap map = LOWERCASE_MAP) : map(map), cnt(0) {
+        newNode();
+        for (auto &s : strs) insert(s);
+    }
+
+    void insert(const string &s, szt id) {
+        szt cur = ROOT;
+        for (char c : s) {
+            szt i = map(c);
+            if (!e[cur][i]) e[cur][i] = newNode();
+            cur = e[cur][i];
+        }
+        eme[cur].push_back(id);
+        cnt = max(cnt, id + 1);
+    }
+
+    void insert(const string &s) { insert(s, cnt); }
+
+    const vst &find(const string &s) const {
+        szt cur = ROOT;
+        for (char c : s) {
+            szt i = map(c);
+            if (!e[cur][i]) return eme[ROOT];
+            cur = e[cur][i];
+        }
+        return eme[cur];
+    }
+
+  protected:
+    szt newNode() { return e.push_back(vst(map.size)), eme.push_back({}), e.size() - 1; }
+    
+    vector<vst> e, eme;
+    CharMap map;
+    szt cnt;
+    static constexpr szt ROOT = 0;
+};
+
+class AC : protected Trie {
+  public:
+    AC(const vector<string> &strs = {}, CharMap map = LOWERCASE_MAP) : Trie(strs, map) {}
+
+    vst build() {
+        vst o(1, ROOT);
+        assign(e.size(), fail, has);
+        for (szt i = 0; i < o.size(); i++) {
+            szt u = o[i];
+            has[u] = !eme[u].empty();
+            for (szt j = 0; j < map.size; j++) {
+                if (szt v = e[u][j]; v) {
+                    o.push_back(v);
+                    szt x = fail[u];
+                    has[u] = has[u] || has[x];
+                    while (x && !e[x][j]) x = fail[x];
+                    if (szt f = e[x][j]; f && f != v) fail[v] = f;
+                }
+            }
+        }
+        return o;
+    }
+
+    vst run(const string &s) { return run(vector<string>{s}); }
+
+    vst run(const vector<string> &ss) {
+        if (fail.size() != e.size()) build();
+        vst ans(cnt), stroke(e.size());
+        for (auto &s : ss) {
+            szt cur = ROOT;
+            for (char c : s) {
+                szt i = map(c);
+                while (cur && !e[cur][i]) cur = fail[cur];
+                if (e[cur][i]) cur = e[cur][i];
+                stroke[cur]++;
+            }
+        }
+        vst o(1, ROOT);
+        for (szt i = 0; i < o.size(); i++) {
+            szt u = o[i];
+            for (szt j = 0; j < map.size; j++) {
+                if (e[u][j]) o.push_back(e[u][j]);
+            }
+        }
+        for (szt i = o.size() - 1; ~i; i--) {
+            szt u = o[i];
+            for (szt j : eme[u]) ans[j] += stroke[u];
+            stroke[fail[u]] += stroke[u];
+        }
+        return ans;
+    }
+  protected:
+    vst fail;
+    vb has;
+};
+
+struct A : AC {
+    A(const vector<string> &s, const CharMap &map) : AC(s, map) {}
+    
+    void build() {
+        vst o = AC::build();
+        for (szt u : o) {
+            for (szt i = 0; i < map.size; i++) {
+                if (!e[u][i]) e[u][i] = e[fail[u]][i];
+            }
+        }
+    }
+
+
+    bool run(const string &s) {
+        if (fail.size() != e.size()) build();
+        vst ans(cnt), stroke(e.size());
+		szt cur = ROOT;
+		for (char c : s) {
+			szt i = map(c);
+			cur = e[cur][i];
+			// stroke[cur]++;
+			if (has[cur]) return true;
+		}
+		return false;
+    }
+};
+
+auto Main(int = 0) {
+    szt m;
+    szt n;
+    cin >> n >> m;
+    vector<string> s(m);
+    cin >> s;
+    A a(s, DIG_MAP);
 	a.build();
-	a.find();
+	szt ans = 0;
+	for (szt i = 1; i <= n; i++) {
+		ans += !a.run(to_string(i));
+	}
+    return ans;
 }
 
 int main() {
-	P2444();
-	return 0;
+    ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    const string OUT[2] = {"NO", "YES"}; init(); int C = 1;
+    // cin >> C;
+    for (int c = 0; c < C; c++) {
+        [[maybe_unused]] auto ans = Main(c);
+        cout << ans << "\n";
+        // cout << OUT[ans] << "\n";
+        // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
+    }
+    return 0;
 }
