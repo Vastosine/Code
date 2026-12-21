@@ -4,8 +4,11 @@
 using namespace std;
 
 szt gen() {
-    szt n = rnd(1, 1e4), m = rnd(2, 5);
-    cout << n << " " << m << "\n" << rndArray(m, 1, 20);
+    ll n = rnd(1, 10), m = rnd(1, 10), q = rnd(1, n * m);
+    cout << n << " " << m << " " << q << "\n";
+    while (q--) {
+        cout << rndArray(2, 1ll, n * m) << "\n";
+    }
     return 0;
 }
 

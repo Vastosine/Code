@@ -1,8 +1,7 @@
-// Problem : P5539 【XR-3】Unknown Mother-Goose https://www.luogu.com.cn/problem/P5539
-// Time    : 2026-12-20 14:48:45
+// Problem : T478111 「ICerOI Round 2」错题 https://www.luogu.com.cn/problem/T478111?contestId=301310
+// Time    : 2026-12-12 14:00:10
 #include <algorithm>
 #include <iostream>
-#include <numeric>
 #include <set>
 #include <string>
 #include <vector>
@@ -15,42 +14,46 @@ template<typename T> ostream &operator<<(ostream &out, const vector<T> &a) { for
 template<typename T> ostream &operator<<(ostream &out, const vector<vector<T>> &a) { for (szt i = 0; i < a.size(); i++) out << (i ? "\n" : "") << a[i]; return out; }
 template<typename T> void Sort(vector<T> &a) { sort(a.begin(), a.end()); }
 template<typename T, typename C> void Sort(vector<T> &a, C cmp) { sort(a.begin(), a.end(), cmp); }
-template<typename T> void Unique(T &&a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
-template<typename T> void Reverse(T &&a) { reverse(a.begin(), a.end()); }
+template<typename T> void Unique(vector<T> &a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
 template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., args.assign(n, {})); }
 template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
-void f(vst &a) {
-    vst lst;
-    Sort(a);
+auto Main(int = 0) {
+    szt n, m, q;
+    cin >> n >> m >> q;
+    vector<pst> a(n * m + 1);
+    szt cnt = 0;
+    for (szt i = 0; i < n; i++) {
+        for (szt j = 0; j < m; j++) {
+            a[++cnt] = {i, j};
+        }
+    }
+    while (q--) {
+        szt u, v;
+        cin >> u >> v;
+        swap(a[u], a[v]);
+    }
     auto check = [&] (szt x) {
-        for (szt y : lst) if (x % y == 0) return false;
-        return true;
+        set<szt> p, q;
+        for (szt i = 1; i <= x; i++) {
+            for (szt j = 1; j <= x; j++) {
+                if (a[i].first > a[j].first && a[i].second < a[j].second) {
+                    p.insert(i);
+                    q.insert(j);
+                }
+            }
+        }
+        return p.size() <= 1 || q.size() <= 1;
     };
-    for (szt i : a) {
-        if (check(i)) lst.push_back(i);
+    szt l = 0, r = min(n * m + 1, n + m + 1);
+    while (l < r - 1) {
+        szt x = (l + r) >> 1;
+        if (check(x)) l = x;
+        else r = x;
     }
-    a = lst;
-}
-
-szt Main(int = 0) {
-    szt n, m;
-    cin >> n >> m;
-    vst a(m);
-    cin >> a;
-    f(a);
-    if (a[0] == 1) return n;
-    vb vis(n + 1);
-    for (szt i : a) {
-        for (szt j = i; j <= n; j++) vis[j] = 1;
-    }
-    szt ans = 0;
-    for (szt i = 3; i <= n; i++) {
-        if (vis[i] && vis[i - 1] && vis[i - 2]) ans++;
-    }
-    return ans;
+    return l;
 }
 
 int main() {

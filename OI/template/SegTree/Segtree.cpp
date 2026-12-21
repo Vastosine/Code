@@ -3,6 +3,7 @@
 
 #include "../init.cpp"
 
+template<typename valur_type = ll>
 class SegTree {
 #define ls (k << 1)
 #define rs (ls | 1)
@@ -19,11 +20,11 @@ class SegTree {
     }
 
     template<typename T> void build(const vector<T> &data) { build(1, 1, n, data); }
-    void add(szt L, szt R, ll x) { add(1, 1, n, L, R, x); }
-    void add(szt i, ll x) { add(1, 1, n, i, x); }
-    void set(szt i, ll x) { set(1, 1, n, i, x); }
-    [[nodiscard]] ll query(szt L, szt R) { return query(1, 1, n, L, R); }
-    [[nodiscard]] ll query(szt i) { return query(1, 1, n, i); }
+    void add(szt L, szt R, valur_type x) { add(1, 1, n, L, R, x); }
+    void add(szt i, valur_type x) { add(1, 1, n, i, x); }
+    void set(szt i, valur_type x) { set(1, 1, n, i, x); }
+    [[nodiscard]] valur_type query(szt L, szt R) { return query(1, 1, n, L, R); }
+    [[nodiscard]] valur_type query(szt i) { return query(1, 1, n, i); }
   private:
     template<typename T> void build(szt k, szt l, szt r, const vector<T> &data) {
         if (l == r) return a[k] = data[l - 1], void();
@@ -32,21 +33,21 @@ class SegTree {
         update
     }
 
-    void set(szt k, szt l, szt r, szt i, ll x) {
+    void set(szt k, szt l, szt r, szt i, valur_type x) {
         if (l == r) return a[k] = x, void();
         pushdown;
         i <= mid ? set(Ls, i, x) : set(Rs, i, x);
         update
     }
 
-    void add(szt k, szt l, szt r, szt i, ll x) {
+    void add(szt k, szt l, szt r, szt i, valur_type x) {
         if (l == r) return a[k] += x, void();
         pushdown;
         i <= mid ? add(Ls, i, x) : add(Rs, i, x);
         update
     }
 
-    void add(szt k, szt l, szt r, szt L, szt R, ll x) {
+    void add(szt k, szt l, szt r, szt L, szt R, valur_type x) {
         if (l > R || L > r) return;
         if (l >= L && r <= R) return a[k] += x * (r - l + 1), b[k] += x, void();
         pushdown;
@@ -55,20 +56,20 @@ class SegTree {
         update
     }
 
-    [[nodiscard]] ll query(szt k, szt l, szt r, szt L, szt R) {
+    [[nodiscard]] valur_type query(szt k, szt l, szt r, szt L, szt R) {
         if (l > R || L > r) return 0;
         if (l >= L && r <= R) return a[k];
         pushdown;
         return query(Ls, L, R) + query(Rs, L, R);
     }
 
-    [[nodiscard]] ll query(szt k, szt l, szt r, szt i) {
+    [[nodiscard]] valur_type query(szt k, szt l, szt r, szt i) {
         if (l == r) return a[k];
         pushdown;
         return i <= mid ? query(Ls, i) : query(Rs, i);
     }
     szt n;
-    vector<ll> a, b;
+    vector<valur_type> a, b;
 
 #undef ls
 #undef rs

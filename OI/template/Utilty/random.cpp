@@ -37,11 +37,11 @@ template<typename T, typename V>
 T &&rndArray(T &&a, ll l, ll r) { return rndArray(a, l, r, rng); }
 
 template<typename F>
-vector<ll> rndArray(szt &n, ll l, ll r, F &&f) {
+vector<ll> rndArray(szt n, ll l, ll r, F &&f) {
     vector<ll> a(n);
     return rndArray(a, l, r, f);
 }
-vector<ll> rndArray(szt &n, ll l, ll r) { return rndArray(n, l, r, rnd); }
+vector<ll> rndArray(szt n, ll l, ll r) { return rndArray(n, l, r, rnd); }
 
 class GenTree {
   public:

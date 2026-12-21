@@ -1,10 +1,7 @@
 #ifndef VAS_INIT
 #define VAS_INIT
 
-#include <algorithm>
-#include <iostream>
-#include <vector>
-#include <cstring>
+#include <bits/stdc++.h>
 
 using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
 typedef unsigned long long szt; typedef vector<szt> vst; typedef pair<szt, szt> pst;
