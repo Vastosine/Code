@@ -54,20 +54,26 @@ class AC : protected Trie {
   public:
     AC(const vector<string> &strs = {}, CharMap map = LOWERCASE_MAP) : Trie(strs, map) {}
 
-    void build() {
+    void build(bool add = true) {
         vst o(1, ROOT);
         assign(e.size(), fail, has);
         for (szt i = 0; i < o.size(); i++) {
             szt u = o[i];
-            has[u] = !eme[u].empty();
+            has[u] = eme[u].size();
             for (szt j = 0; j < map.size; j++) {
-                if (szt v = e[u][j]; v) {
+                if (szt v = e[u][j]) {
                     o.push_back(v);
                     szt x = fail[u];
-                    has[u] = has[u] | has[x];
+                    has[u] += has[x];
                     while (x && !e[x][j]) x = fail[x];
                     if (szt f = e[x][j]; f && f != v) fail[v] = f;
                 }
+            }
+        }
+
+        if (add) for (szt u : o) {
+            for (szt i = 0; i < map.size; i++) {
+                if (!e[u][i]) e[u][i] = e[fail[u]][i];
             }
         }
     }
@@ -102,5 +108,5 @@ class AC : protected Trie {
     }
   protected:
     vst fail;
-    vb has;
+    vst has;
 };

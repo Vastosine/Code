@@ -4,9 +4,8 @@
 using namespace std;
 
 szt gen() {
-    szt n = rnd(1, 1e3), m = rnd(2, 5);
-    cout << n << "\n" << m << "\n";
-    cout << rndStrings(m, {1, 3}, 1, '0', '2') << "\n";
+    szt n = rnd(1, 1e4), m = rnd(2, 5);
+    cout << n << " " << m << "\n" << rndArray(m, 1, 20);
     return 0;
 }
 

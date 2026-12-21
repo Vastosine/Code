@@ -16,7 +16,8 @@ bool _open(const string &file, bool write) {
     if (write) cout.flush();
     string name = file;
     const char *mode = write ? "w" : "r";
-    if (file == "con" || file == "CON") {
+    bool isCon = (file == "con" || file == "CON");
+    if (isCon) {
         name = write ? "CONOUT$" : "CONIN$";
         // 控制台输出必须以读写方式打开，否则子进程（如 fc.exe）无法调用
         // GetConsoleScreenBufferInfo，会直接返回 -1
@@ -25,6 +26,15 @@ bool _open(const string &file, bool write) {
     if (!freopen(name.c_str(), mode, write ? stdout : stdin)) {
         cerr << "freopen failed: " << strerror(errno) << "\n";
         return false;
+    }
+    // 题目调用 ios::sync_with_stdio(false) 后，freopen 只切换了 C 的 stdin/stdout，
+    // C++ 的 cin 不会清空 eofbit/failbit 和内部缓冲。不重置的话，上一轮 Test::main
+    // 读到 EOF 后，下一轮 Brute::main 的 cin >> ... 会直接失败（变量未初始化）。
+    if (write) {
+        cout.clear();
+    } else {
+        cin.clear();
+        if (!isCon) cin.seekg(0, ios::beg);   // 丢弃旧缓冲，从头开始读
     }
     return true;
 }
