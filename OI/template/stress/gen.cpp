@@ -4,11 +4,10 @@
 using namespace std;
 
 szt gen() {
-    ll n = rnd(1, 10), m = rnd(1, 10), q = rnd(1, n * m);
-    cout << n << " " << m << " " << q << "\n";
-    while (q--) {
-        cout << rndArray(2, 1ll, n * m) << "\n";
-    }
+    ll n = rnd(2, 20), m = rnd(2, n);
+    cout << vll{n, m} << "\n";
+    GenTree g(n);
+    g.print();
     return 0;
 }
 

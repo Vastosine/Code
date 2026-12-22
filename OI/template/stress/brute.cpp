@@ -1,8 +1,8 @@
-// Problem : T478111 「ICerOI Round 2」错题 https://www.luogu.com.cn/problem/T478111?contestId=301310
-// Time    : 2026-12-12 14:00:10
+// Problem : P1272 [USACO02FEB] 重建道路 https://www.luogu.com.cn/problem/P1272
+// Time    : 2026-12-22 08:51:38
 #include <algorithm>
+#include <bitset>
 #include <iostream>
-#include <set>
 #include <string>
 #include <vector>
 using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
@@ -14,46 +14,49 @@ template<typename T> ostream &operator<<(ostream &out, const vector<T> &a) { for
 template<typename T> ostream &operator<<(ostream &out, const vector<vector<T>> &a) { for (szt i = 0; i < a.size(); i++) out << (i ? "\n" : "") << a[i]; return out; }
 template<typename T> void Sort(vector<T> &a) { sort(a.begin(), a.end()); }
 template<typename T, typename C> void Sort(vector<T> &a, C cmp) { sort(a.begin(), a.end(), cmp); }
-template<typename T> void Unique(vector<T> &a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
+template<typename T> void Unique(T &&a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
+template<typename T> void Reverse(T &&a) { reverse(a.begin(), a.end()); }
 template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., args.assign(n, {})); }
 template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
 auto Main(int = 0) {
-    szt n, m, q;
-    cin >> n >> m >> q;
-    vector<pst> a(n * m + 1);
-    szt cnt = 0;
-    for (szt i = 0; i < n; i++) {
-        for (szt j = 0; j < m; j++) {
-            a[++cnt] = {i, j};
-        }
-    }
-    while (q--) {
+    szt n, m;
+    cin >> n >> m;
+    vector<vst> e;
+    vst siz, fa;
+    assign(n + 1, e, siz, fa);
+    for (szt i = 1; i < n; i++) {
         szt u, v;
         cin >> u >> v;
-        swap(a[u], a[v]);
+        e[u].push_back(v);
+        e[v].push_back(u);
     }
-    auto check = [&] (szt x) {
-        set<szt> p, q;
-        for (szt i = 1; i <= x; i++) {
-            for (szt j = 1; j <= x; j++) {
-                if (a[i].first > a[j].first && a[i].second < a[j].second) {
-                    p.insert(i);
-                    q.insert(j);
-                }
-            }
+    vst o(1, 1);
+    for (szt i = 0; i < o.size(); i++) {
+        szt u = o[i];
+        siz[u] = 1;
+        for (szt v : e[u]) {
+            if (!siz[v]) o.push_back(v), fa[v] = u;
         }
-        return p.size() <= 1 || q.size() <= 1;
-    };
-    szt l = 0, r = min(n * m + 1, n + m + 1);
-    while (l < r - 1) {
-        szt x = (l + r) >> 1;
-        if (check(x)) l = x;
-        else r = x;
     }
-    return l;
+    vst ro = o;
+    Reverse(ro);
+    auto check = [&] (const bitset<32> &visible) {
+        vst siz(n + 1);
+        for (szt u : ro) {
+            siz[u]++;
+            if (visible[u]) siz[fa[u]] += siz[u];
+            else if (siz[u] == m) return true;
+        }
+        return false;
+    };
+    szt ans = INF;
+    for (szt i = 0; i < (1 << (n - 1)); i++) {
+        if (n - 1 - popcnt(i) < ans && check(i << 2)) Min(ans, n - 1 - popcnt(i));
+    }
+    return ans;
 }
 
 int main() {
