@@ -46,91 +46,22 @@ struct Interval {
 };
 
 
-class SegTree {
-#define ls (k << 1)
-#define rs (ls | 1)
-#define mid ((l + r) >> 1)
-#define Ls ls, l, mid
-#define Rs rs, mid + 1, r
-#define update a[k] = a[ls] + a[rs];
-#define pushdown a[ls] += b[k], a[rs] += b[k], b[ls] += b[k], b[rs] += b[k], b[k] = {}
-  public:
-    SegTree(szt n = 0) : n(n), a(n << 2), b(n << 2) {}
-    template<typename T> SegTree(const vector<T> &data) : n(data.size()) {
-        assign(n << 2, a, b);
-        build(data);
+struct Chain {
+    map<szt, Interval> a;
+
+    Chain(szt n) {
+        a[0] = {0, 0}, a[n + 1] = {INF, INF};
     }
 
     void insert(szt i, szt x) {
-        add(i, i, {x, x});
-        // add(i, n, {x, x});
+        a[i] += x;
     }
 
     bool check(szt i, szt x) {
-        // cerr << query(1, i - 1).r << " " << query(i + 1, n).l << "\n";
-        return query(1, i - 1).r <= x && x <= query(i + 1, n).l;
+        auto &[_, u] = *--a.lower_bound(i);
+        auto &[__, v] = *a.upper_bound(i);
+        return u.r <= x && x <= v.l;
     }
-
-    template<typename T> void build(const vector<T> &data) { build(1, 1, n, data); }
-    void add(szt L, szt R, Interval x) { add(1, 1, n, L, R, x); }
-    void add(szt i, Interval x) { add(1, 1, n, i, x); }
-    void set(szt i, Interval x) { set(1, 1, n, i, x); }
-    [[nodiscard]] Interval query(szt L, szt R) { return query(1, 1, n, L, R); }
-    [[nodiscard]] Interval query(szt i) { return query(1, 1, n, i); }
-  private:
-    template<typename T> void build(szt k, szt l, szt r, const vector<T> &data) {
-        if (l == r) return a[k] = data[l - 1], void();
-        build(Ls, data);
-        build(Rs, data);
-        update
-    }
-
-    void set(szt k, szt l, szt r, szt i, Interval x) {
-        if (l == r) return a[k] = x, void();
-        pushdown;
-        i <= mid ? set(Ls, i, x) : set(Rs, i, x);
-        update
-    }
-
-    void add(szt k, szt l, szt r, szt i, Interval x) {
-        if (l == r) return a[k] += x, void();
-        pushdown;
-        i <= mid ? add(Ls, i, x) : add(Rs, i, x);
-        update
-    }
-
-    void add(szt k, szt l, szt r, szt L, szt R, Interval x) {
-        if (l > R || L > r) return;
-        if (l >= L && r <= R) return a[k] += x, b[k] += x, void();
-        pushdown;
-        add(Ls, L, R, x);
-        add(Rs, L, R, x);
-        update
-    }
-
-    [[nodiscard]] Interval query(szt k, szt l, szt r, szt L, szt R) {
-        if (l > R || L > r) return {};
-        if (l >= L && r <= R) return a[k];
-        pushdown;
-        return query(Ls, L, R) + query(Rs, L, R);
-    }
-
-    [[nodiscard]] Interval query(szt k, szt l, szt r, szt i) {
-        if (l == r) return a[k];
-        pushdown;
-        return i <= mid ? query(Ls, i) : query(Rs, i);
-    }
-
-    szt n;
-    vector<Interval> a, b;
-
-#undef ls
-#undef rs
-#undef mid
-#undef Ls
-#undef Rs
-#undef update
-#undef pushdown
 };
 
 auto lower_bound(auto &&a, auto &&x) { return lower_bound(a.begin(), a.end(), x) - a.begin(); }
@@ -175,7 +106,7 @@ auto Main(int = 0) {
     inp();
 
     auto g = [&] (szt ign = 0) {
-        SegTree t(s);
+        Chain t(s);
         for (szt i = 1; i <= s; i++) {
             if (i == ign) continue;
             auto &[x, y] = a[i];
