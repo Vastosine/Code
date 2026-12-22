@@ -1,5 +1,4 @@
-// Problem : P1850 [NOIP 2016 提高组] 换教室 https://www.luogu.com.cn/problem/P1850
-// Time    : 2026-12-22 12:21:07
+// Problem : P1850 [NOIP 2016 提高组] 换教室 https://www.luogu.com.cn/problem/P1850//// Time    : 2026-12-22 12:21:07
 #include <algorithm>
 #include <iomanip>
 #include <iostream>
@@ -29,15 +28,15 @@ auto Main(int = 0) {
     vector<vst> dis(p + 1, vst(p + 1, INF)), a(2, vst(n));
     vd k(n);
     cin >> a >> k;
-    for (szt i = 1; i <= n; i++) dis[i][i] = 0;
+    for (szt i = 1; i <= p; i++) dis[i][i] = 0;
     while (q--) {
         szt u, v, w;
         cin >> u >> v >> w;
-        dis[u][v] = Min(dis[v][u], w);
+        dis[u][v] = dis[v][u] = min({dis[u][v], dis[v][u], w});
     }
-    for (szt K = 1; K <= n; K++) {
-        for (szt u = 1; u <= n; u++) {
-            for (szt v = 1; v <= n; v++) {
+    for (szt K = 1; K <= p; K++) {
+        for (szt u = 1; u <= p; u++) {
+            for (szt v = 1; v <= p; v++) if (dis[u][K] < INF && dis[K][v] < INF) {
                 Min(dis[u][v], dis[u][K] + dis[K][v]);
             }
         }
@@ -53,24 +52,26 @@ auto Main(int = 0) {
         return ans;
     };
 
-    vector<vector<vd>> f(n, vector<vd>(m + 1, vd(2, 1e20)));
+    vector<vd> ini = vector<vd>(m + 1, vd(2, 1e20));
+    vector<vector<vd>> f(2, ini);
     f[0][0][0] = 0;
     if (m) f[0][1][1] = 0;
     for (szt i = 0; i < n - 1; i++) {
+        f[!(i & 1)] = ini;
         for (szt j = 0; j <= m; j++) {
             vst u = {a[0][i], a[1][i]}, v = {a[0][i + 1], a[1][i + 1]};
-            for (szt t = 0; t < 2; t++) if (f[i][j][t] < 1e18) {
+            for (szt t = 0; t < 2; t++) if (f[i & 1][j][t] < 1e18) {
                 vd pu = t ? vd{1 - k[i], k[i]} : vd{1, 0};
                 for (szt x = 0; x < 2 && j + x <= m; x++) {
                     vd pv = x ? vd{1 - k[i + 1], k[i + 1]} : vd{1, 0};
-                    Min(f[i + 1][j + x][x], f[i][j][t] + getD(u, pu, v, pv));
+                    Min(f[!(i & 1)][j + x][x], f[i & 1][j][t] + getD(u, pu, v, pv));
                 }
             }
         }
         // cout << f[i + 1] << "\n\n";
     } 
     double ans = 1e20;
-    for (auto &i : f[n - 1]) {
+    for (auto &i : f[!(n & 1)]) {
         Min(ans, min(i[0], i[1]));
     }
     return ans;
