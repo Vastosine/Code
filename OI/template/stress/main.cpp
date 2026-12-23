@@ -16,8 +16,8 @@ namespace Test {
 #define luogu(x) XSTR(D:/code/OI/luogu/problems/x.cpp)
 #define CF(x) XSTR(D:/code/OI/codeforces/x.cpp)
 #define CFContest(x, y) XSTR(D:/code/OI/contests/CF/x/x##y.cpp)
-// #include "test.cpp"
-#include luogu(P1272)
+#include "test.cpp"
+// #include luogu(P1272)
 // #include CFContest(2297, D1)
 #undef XSTR
 #undef luogu
@@ -47,7 +47,7 @@ bool solve(szt seed) {
 const szt M = 1e9 + 7;
 
 int main() {
-    szt T = 00;
+    szt T = 500;
     szt seed = time(0);
     for (szt i = 0; i < T; i++) {
         szt cur = i * M + seed;

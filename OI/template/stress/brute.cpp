@@ -1,5 +1,3 @@
-// Problem : P1272 [USACO02FEB] 重建道路 https://www.luogu.com.cn/problem/P1272
-// Time    : 2026-12-22 08:51:38
 #include <algorithm>
 #include <bitset>
 #include <iostream>
@@ -24,38 +22,15 @@ void init() {}
 auto Main(int = 0) {
     szt n, m;
     cin >> n >> m;
-    vector<vst> e;
-    vst siz, fa;
-    assign(n + 1, e, siz, fa);
-    for (szt i = 1; i < n; i++) {
-        szt u, v;
-        cin >> u >> v;
-        e[u].push_back(v);
-        e[v].push_back(u);
-    }
-    vst o(1, 1);
-    for (szt i = 0; i < o.size(); i++) {
-        szt u = o[i];
-        siz[u] = 1;
-        for (szt v : e[u]) {
-            if (!siz[v]) o.push_back(v), fa[v] = u;
+    vll a(n + 1), b(m + 1);
+    cin >> a >> b;
+    vll ans(n + m + 3);
+    for (szt i = 0; i <= n; i++) {
+        for (szt j = 0; j <= m; j++) {
+            ans[i + j] += a[i] * b[j];
         }
     }
-    vst ro = o;
-    Reverse(ro);
-    auto check = [&] (const bitset<32> &visible) {
-        vst siz(n + 1);
-        for (szt u : ro) {
-            siz[u]++;
-            if (visible[u]) siz[fa[u]] += siz[u];
-            else if (siz[u] == m) return true;
-        }
-        return false;
-    };
-    szt ans = INF;
-    for (szt i = 0; i < (1 << (n - 1)); i++) {
-        if (n - 1 - popcnt(i) < ans && check(i << 2)) Min(ans, n - 1 - popcnt(i));
-    }
+    while (ans.size() > 1 && !ans.back()) ans.pop_back();
     return ans;
 }
 
