@@ -28,8 +28,8 @@ class NTT {
         for (szt i = 0; i < n; i++) if (i < rev[i]) swap(a[i], a[rev[i]]);
         for (szt d = 1; d <= k; d++) {
             szt len = 1ull << (d - 1);
-            szt w = qpow(G, (M - 1) / len / 2);
-            if (mode == -1) w = M - w;
+            szt w = qpow(G, (M - 1) / (len << 1));
+            if (mode == -1) w = qpow(w, M - 2);
             for (szt i = 0; i < n; i += len << 1) {
                 szt cur = 1;
                 for (szt j = 0; j < len; j++, (cur *= w) %= M) {
@@ -46,9 +46,11 @@ class NTT {
     }
 
     template<typename T>
-    NTT(const vector<T> &A, const vector<T> &B) : n(A.size()), m(B.size()), s(max(n + m, 1ull) - 1) {
+    NTT(const vector<T> &A, const vector<T> &B) : n(A.size()), m(B.size()), s((A.empty() || B.empty()) ? 0 : n + m - 1) {
+        if (!s) return ;
         k = 0, N = 1;
         while (N < s) k++, N <<= 1;
+        assert((M - 1) % N == 0);
         assign(N, a, b);
         for (szt i = 0; i < n; i++) a[i] = (A[i] % M + M) % M;
         for (szt i = 0; i < m; i++) b[i] = (B[i] % M + M) % M;
