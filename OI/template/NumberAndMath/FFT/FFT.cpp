@@ -9,8 +9,6 @@ class FFT {
     using vc = vector<Comp>;
     static constexpr Comp I = {0, 1};
 
-    static szt get2k(szt n) { return n--, n |= n >> 1, n |= n >> 2, n |= n >> 4, n |= n >> 8, n |= n >> 16, n |= n >> 32, ++n; }
-    
     static void getBitReverse(vst &rev, szt k) {
         szt n = 1ull << k;
         rev.assign(n, 0);
@@ -39,9 +37,8 @@ class FFT {
 
     template<typename T>
     FFT(const vector<T> &A, const vector<T> &B) : n(A.size()), m(B.size()), s(n + m - 1) {
-        k = 0;
-        while ((1 << k) < s) k++;
-        N = 1ull << k;
+        k = 0, N = 1;
+        while (N < s) k++, N <<= 1;
         assign(N, a, b);
         for (szt i = 0; i < n; i++) a[i] = A[i];
         for (szt i = 0; i < m; i++) b[i] = B[i];
