@@ -20,7 +20,7 @@ Comp W(double x) {
 }
 
 Comp f(double t) {
-    return t;
+    return W(t) + 2.0 * W(3.0 * t);
 }
 
 int main() {
