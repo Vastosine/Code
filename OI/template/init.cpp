@@ -16,6 +16,7 @@ template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., arg
 template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
 template<typename T> void Unique(vector<T> &a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
 int popcnt(szt x) { return __builtin_popcountll(x); }
+using vd = vector<double>;
 
 
 #endif
