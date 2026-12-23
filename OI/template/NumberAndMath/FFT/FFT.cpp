@@ -12,7 +12,7 @@ class FFT {
     static szt get2k(szt n) { return n--, n |= n >> 1, n |= n >> 2, n |= n >> 4, n |= n >> 8, n |= n >> 16, n |= n >> 32, ++n; }
     
     static void getBitReverse(vst &rev, szt k) {
-        szt n = 1 << k;
+        szt n = 1ull << k;
         rev.assign(n, 0);
         for (szt i = 1; i < n; i++) {
             rev[i] = (rev[i >> 1] >> 1) | ((i & 1) << (k - 1));
@@ -20,11 +20,11 @@ class FFT {
     }
 
     static void DFT(vc &a, const vst &rev, szt k, int mode = 1) {
-        szt n = 1 << k;
+        szt n = 1ull << k;
         for (szt i = 0; i < n; i++) if (i < rev[i]) swap(a[i], a[rev[i]]);
         for (szt d = 1; d <= k; d++) {
-            szt len = 1 << (d - 1);
-            Comp w = exp(mode * PI / len * I);
+            szt len = 1ull << (d - 1);
+            Comp w = exp(-mode * PI / len * I);
             for (szt i = 0; i < n; i += len << 1) {
                 Comp cur = 1;
                 for (szt j = 0; j < len; j++, cur *= w) {
@@ -41,7 +41,7 @@ class FFT {
     FFT(const vector<T> &A, const vector<T> &B) : n(A.size()), m(B.size()), s(n + m - 1) {
         k = 0;
         while ((1 << k) < s) k++;
-        N = 1 << k;
+        N = 1ull << k;
         assign(N, a, b);
         for (szt i = 0; i < n; i++) a[i] = A[i];
         for (szt i = 0; i < m; i++) b[i] = B[i];
@@ -64,7 +64,7 @@ class FFT {
     }
     operator vll() {
         vll res(c.size());
-        for (szt i = 0; i < s; i++) res[i] = round(c[i].real());
+        for (szt i = 0; i < s; i++) res[i] = llround(c[i].real());
         return res;
     }
   private:
@@ -76,7 +76,7 @@ class FFT {
 int main() {
     szt n, m;
     cin >> n >> m;
-    vst a(n + 1), b(m + 1);
+    vll a(n + 1), b(m + 1);
     cin >> a >> b;
     cout << (vll) FFT(a, b) << "\n";
 }
