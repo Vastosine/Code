@@ -106,22 +106,28 @@ class Matrix {
 
     // mode = 0 : A | B
     // mode = 1 : (A^T | B^T)^T
-    Matrix merge(const Matrix &p, bool mode = false) const {
+    Matrix merge(const Matrix &p, bool mode = false) const {\
+        Matrix res = *this;
+        return res.mergeSelf(p, mode);
+    }
+
+    Matrix &mergeSelf(const Matrix &p, bool mode = false) {
         if (mode) {
             assert(m == p.m);
-            Matrix res(n + p.n, m);
+            a.resize(n + p.n);
             for (szt i = 0; i < p.n; i++) {
-                res[i + n] = p[i];
+                a[i + n] = p[i];
             }
-            return res;
+            n += p.n;
+            return *this;
         }
         assert(n == p.n);
-        Matrix res(n, m + p.m);
         for (szt i = 0; i < n; i++) {
-            for (szt j = 0; j < m; j++) res[i][j] = a[i][j];
-            for (szt j = 0; j < p.m; j++) res[i][j + m] = p[i][j];
+            a[i].resize(m + p.m);
+            for (szt j = 0; j < p.m; j++) a[i][j + m] = p[i][j];
         }
-        return res;
+        m += p.m;
+        return *this;
     }
 
     Matrix operator!() const { return transposition(); }
@@ -145,7 +151,7 @@ class Matrix {
             if (x != row) swap(a[x], a[row]);
             mul(row, 1 / a[row][col]);
             for (szt i = 0; i < n; i++) {
-                if (i != row) add(i, row, -a[i][col]);
+                if (i != row && a[i][col]) add(i, row, -a[i][col]);
             }
         }
         return {row, col};

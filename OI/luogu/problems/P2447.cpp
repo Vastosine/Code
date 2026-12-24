@@ -131,22 +131,28 @@ class Matrix {
 
     // mode = 0 : A | B
     // mode = 1 : (A^T | B^T)^T
-    Matrix merge(const Matrix &p, bool mode = false) const {
+    Matrix merge(const Matrix &p, bool mode = false) const {\
+        Matrix res = *this;
+        return res.mergeSelf(p, mode);
+    }
+
+    Matrix &mergeSelf(const Matrix &p, bool mode = false) {
         if (mode) {
             assert(m == p.m);
-            Matrix res(n + p.n, m);
+            a.resize(n + p.n);
             for (szt i = 0; i < p.n; i++) {
-                res[i + n] = p[i];
+                a[i + n] = p[i];
             }
-            return res;
+            n += p.n;
+            return *this;
         }
         assert(n == p.n);
-        Matrix res(n, m + p.m);
         for (szt i = 0; i < n; i++) {
-            for (szt j = 0; j < m; j++) res[i][j] = a[i][j];
-            for (szt j = 0; j < p.m; j++) res[i][j + m] = p[i][j];
+            a[i].resize(m + p.m);
+            for (szt j = 0; j < p.m; j++) a[i][j + m] = p[i][j];
         }
-        return res;
+        m += p.m;
+        return *this;
     }
 
     Matrix operator!() const { return transposition(); }
@@ -166,7 +172,7 @@ class Matrix {
             if (col == m) break;
             if (x != row) swap(a[x], a[row]);
             for (szt i = 0; i < n; i++) {
-                if (i != row) add(i, row);
+                if (i != row && a[i][col]) add(i, row);
             }
         }
         return {row, col};
@@ -179,12 +185,23 @@ class Matrix {
 };
 
 auto Main(int = 0) {
-    szt n, m;
-    cin >> n >> m;
-    Matrix a(m, n + 1);
+    szt m, n;
+    cin >> m >> n;
+    Matrix a(min(n, m - 1), m + 1), tmp(1, m + 1);
     cin >> a;
-    a.Gauss();
-    cout << a;
+    const string OUT[2] = {"Earth", "?y7M#"}; 
+    vst ans(m);
+    for (szt i = m; i <= n; i++) {
+        cin >> tmp;
+        a.mergeSelf(tmp, 1);
+        auto [r, c] = a.Gauss();
+        if (r == m) {
+            cout << i << "\n";
+            for (szt j = 0; j < m; j++) cout << OUT[a[j][m]] << "\n";
+            return 0;
+        }
+    }
+    cout << "Cannot Determine\n";
     return 0;
 }
 
@@ -194,7 +211,7 @@ int main() {
     // cin >> C;
     for (int c = 0; c < C; c++) {
         [[maybe_unused]] auto ans = Main(c);
-        cout << ans << "\n";
+        // cout << ans << "\n";
         // cout << OUT[ans] << "\n";
         // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
     }
