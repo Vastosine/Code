@@ -27,11 +27,11 @@ const szt M = 1e9 + 7;
 class Matrix {
   public:
     using ll = long long;
-    using vll = vector<ll>;
-    Matrix(szt n, szt m) : n(n), m(m), a(n, vll(m)) {}
+    using vd = vector<ll>;
+    Matrix(szt n, szt m) : n(n), m(m), a(n, vd(m)) {}
     Matrix(szt n = 0) : Matrix(n, n) {}
     template<typename V>
-    Matrix(const vector<V> &data, bool T = false) : n(data.size() * T + !T), m(data.size() * !T + T), a(n, vll(m)) {
+    Matrix(const vector<V> &data, bool T = false) : n(data.size() * T + !T), m(data.size() * !T + T), a(n, vd(m)) {
         for (szt i = 0; i < data.size(); i++) {
             (T ? a[i][0] : a[0][i]) = data[i];
         }
@@ -81,8 +81,8 @@ class Matrix {
 
     template<typename T> Matrix &operator^=(const T &N) { return *this = *this ^ N; }
 
-    vll &operator[](szt id) { return a[id]; }
-    const vll &operator[](szt id) const { return a[id]; }
+    vd &operator[](szt id) { return a[id]; }
+    const vd &operator[](szt id) const { return a[id]; }
 
     friend istream &operator>>(istream &in, Matrix &data) {
         return in >> data.a;
@@ -97,7 +97,7 @@ class Matrix {
     }
   private:
     szt n, m;
-    vector<vll> a;
+    vector<vd> a;
 };
 
 auto Main(int = 0) {
