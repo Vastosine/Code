@@ -1,12 +1,10 @@
-#include "../init.cpp"
+#include "../../init.cpp"
 
-const szt M = 1e9 + 7;
+using vt = double;
+using vd = vector<vt>;
 
-// template<szt M = M>
 class Matrix {
   public:
-    using ll = long long;
-    using vd = vector<ll>;
     Matrix(szt n, szt m) : n(n), m(m), a(n, vd(m)) {}
     Matrix(szt n = 0) : Matrix(n, n) {}
     template<typename V>
@@ -35,7 +33,7 @@ class Matrix {
                 for (szt k = 0; k < m; k++) {
                     res += a[i][k] * matrix[k][j];
                 }
-                ans[i][j] = res % M;
+                ans[i][j] = res;
             }
         }
         return ans;
@@ -72,18 +70,15 @@ class Matrix {
     }
 
     // Extend
-    static ll qpow(ll x, ll n) {
-        x = (x % M + M) % M;
-        ll res = 1;
+    static vt qpow(vt x, szt n) {
+        vt res = 1;
         while (n) {
-            if (n & 1) (res *= x) %= M;
-            x = x * x % M;
+            if (n & 1) res *= x;
+            x = x * x;
             n >>= 1;
         }
-        return res % M;
+        return res;
     }
-
-    static ll inv(ll x) { return qpow(x, M - 2); }
 
     pair<bool, Matrix> inv() const {
         assert(n == m);
@@ -142,11 +137,11 @@ class Matrix {
             while (row < n && !a[row][col]) row++;
             return row;
         };
-        auto mul = [&] (szt row, ll x) {
-            for (szt i = 0; i < m; i++) (a[row][i] *= x) %= M;
+        auto mul = [&] (szt row, vt x) {
+            for (szt i = 0; i < m; i++) (a[row][i] *= x);
         };
-        auto add = [&] (szt row, szt ar, ll scale = 1) {
-            for (szt i = 0; i < m; i++) (a[row][i] += a[ar][i] * scale % M) %= M;
+        auto add = [&] (szt row, szt ar, vt scale = 1) {
+            for (szt i = 0; i < m; i++) (a[row][i] += a[ar][i] * scale);
         };
         szt row, col;
         for (row = 0, col = 0; row < n; row++, col++) {
@@ -154,9 +149,9 @@ class Matrix {
             while (col < m && (x = findNonZero(col, row)) == n) col++;
             if (col == m) break;
             if (x != row) swap(a[x], a[row]);
-            mul(row, inv(a[row][col]));
+            mul(row, 1 / a[row][col]);
             for (szt i = 0; i < n; i++) {
-                if (i != row && a[i][col]) add(i, row, M - a[i][col]);
+                if (i != row && a[i][col]) add(i, row, -a[i][col]);
             }
         }
         return {row, col};
@@ -168,13 +163,30 @@ class Matrix {
     vector<vd> a;
 };
 
-// int main() {
-//     szt n;
-//     cin >> n;
-//     Matrix a(n);
-//     cin >> a;
-//     auto [has, res] = a.inv();
-//     // assert(res * a == Matrix::identity(n));
-//     if (has) cout << res;
-//     else cout << "No Solution";
-// }
+bool isZero(double x) { return abs(x) < 1e-5; }
+
+int main() {
+    szt n;
+    cin >> n;
+    Matrix a(n, n + 1);
+    cin >> a;
+    auto [r, c] = a.Gauss();
+    // assert(res * a == Matrix::identity(n));
+    if (r == n && c == n) {
+        for (szt i = 0; i < n; i++) {
+            cout << "x" << i + 1 << "=" << a[i][n] << "\n";
+        }
+    } else {
+        for (szt i = 0; i < n; i++) {
+            bool p = 1;
+            for (szt j = 0; j < n; j++) {
+                if (!isZero(a[i][j])) p = 0;
+            }
+            if (!isZero(a[i][n]) && p) {
+                cout << "-1\n";
+                return 0;
+            }
+        }
+        cout << "0\n";
+    }
+}

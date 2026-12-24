@@ -1,6 +1,7 @@
 // Problem : P2447 [SDOI2010] 外星千足虫 https://www.luogu.com.cn/problem/P2447
 // Time    : 2026-12-24 15:30:35
 #include <algorithm>
+#include <bitset>
 #include <cassert>
 #include <iostream>
 #include <string>
@@ -21,16 +22,20 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
+szt ans;
+const szt maxn = 2e3 + 5;
+
 class Matrix {
   public:
-    Matrix(szt n, szt m) : n(n), m(m), a(n, vb(m)) {}
+    using bs = bitset<maxn>;
+    Matrix(szt n, szt m) : n(n), m(m), a(n) {}
     Matrix(szt n = 0) : Matrix(n, n) {}
-    template<typename V>
-    Matrix(const vector<V> &data, bool T = false) : n(data.size() * T + !T), m(data.size() * !T + T), a(n, vb(m)) {
-        for (szt i = 0; i < data.size(); i++) {
-            (T ? a[i][0] : a[0][i]) = data[i];
-        }
-    }
+    // template<typename V>
+    // Matrix(const vector<V> &data, bool T = false) : n(data.size() * T + !T), m(data.size() * !T + T), a(n, vb(m)) {
+    //     for (szt i = 0; i < data.size(); i++) {
+    //         (T ? a[i][0] : a[0][i]) = data[i];
+    //     }
+    // }
     template<typename V>
     Matrix(const vector<vector<V>> &data) : n(data.size()), m(data.empty() ? 0 : data[0].size()), a(data) {}
 
@@ -76,8 +81,8 @@ class Matrix {
 
     template<typename T> Matrix &operator^=(const T &N) { return *this = *this ^ N; }
 
-    vb &operator[](szt id) { return a[id]; }
-    const vb &operator[](szt id) const { return a[id]; }
+    bs &operator[](szt id) { return a[id]; }
+    const bs &operator[](szt id) const { return a[id]; }
 
     friend istream &operator>>(istream &in, Matrix &data) {
         for (szt i = 0; i < data.n; i++) {
@@ -113,7 +118,6 @@ class Matrix {
             for (szt j = 0; j < n; j++) {
                 res[i][j] = res[i][j + n];
             }
-            res[i].resize(n);
         }
         res.m = n;
         return {r == n && c == n, res};
@@ -148,7 +152,6 @@ class Matrix {
         }
         assert(n == p.n);
         for (szt i = 0; i < n; i++) {
-            a[i].resize(m + p.m);
             for (szt j = 0; j < p.m; j++) a[i][j + m] = p[i][j];
         }
         m += p.m;
@@ -163,13 +166,14 @@ class Matrix {
             return row;
         };
         auto add = [&] (szt row, szt ar) {
-            for (szt i = 0; i < m; i++) (a[row][i] = a[row][i] ^ a[ar][i]);
+            a[row] ^= a[ar];
         };
         szt row, col;
         for (row = 0, col = 0; row < n; row++, col++) {
             szt x;
             while (col < m && (x = findNonZero(col, row)) == n) col++;
             if (col == m) break;
+            Max(ans, x);
             if (x != row) swap(a[x], a[row]);
             for (szt i = 0; i < n; i++) {
                 if (i != row && a[i][col]) add(i, row);
@@ -178,28 +182,23 @@ class Matrix {
         return {row, col};
     }
 
-    bool operator<=>(const Matrix &p) const = default;
+    bool operator==(const Matrix &p) const = default;
   private:
     szt n, m;
-    vector<vb> a;
+    vector<bs> a;
 };
 
 auto Main(int = 0) {
     szt m, n;
     cin >> m >> n;
-    Matrix a(min(n, m - 1), m + 1), tmp(1, m + 1);
+    Matrix a(n, m + 1);
     cin >> a;
     const string OUT[2] = {"Earth", "?y7M#"}; 
-    vst ans(m);
-    for (szt i = m; i <= n; i++) {
-        cin >> tmp;
-        a.mergeSelf(tmp, 1);
-        auto [r, c] = a.Gauss();
-        if (r == m) {
-            cout << i << "\n";
-            for (szt j = 0; j < m; j++) cout << OUT[a[j][m]] << "\n";
-            return 0;
-        }
+    auto [r, c] = a.Gauss();
+    if (r == m) {
+        cout << ans + 1 << "\n";
+        for (szt j = 0; j < m; j++) cout << OUT[a[j][m]] << "\n";
+        return 0;
     }
     cout << "Cannot Determine\n";
     return 0;
