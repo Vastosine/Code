@@ -8,6 +8,7 @@
 #include <tuple>
 
 mt19937_64 rng;
+double rndd() { return rng() / (double)(szt)-1; }
 ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
 template<typename A, typename B> 
 ll rndp(pair<A, B> range) { return rnd(range.first, range.second); }

@@ -1,8 +1,8 @@
-#include <algorithm>
-#include <bitset>
-#include <iostream>
-#include <string>
-#include <vector>
+#ifndef VAS_INIT
+#define VAS_INIT
+
+#include <bits/stdc++.h>
+
 using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
 typedef unsigned long long szt; typedef vector<szt> vst; typedef pair<szt, szt> pst;
 [[maybe_unused]] const ll INF = 1ll << 60; [[maybe_unused]] const int inf = 0x3fffffff;
@@ -12,26 +12,51 @@ template<typename T> ostream &operator<<(ostream &out, const vector<T> &a) { for
 template<typename T> ostream &operator<<(ostream &out, const vector<vector<T>> &a) { for (szt i = 0; i < a.size(); i++) out << (i ? "\n" : "") << a[i]; return out; }
 template<typename T> void Sort(vector<T> &a) { sort(a.begin(), a.end()); }
 template<typename T, typename C> void Sort(vector<T> &a, C cmp) { sort(a.begin(), a.end(), cmp); }
-template<typename T> void Unique(T &&a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
-template<typename T> void Reverse(T &&a) { reverse(a.begin(), a.end()); }
 template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., args.assign(n, {})); }
 template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
+template<typename T> void Unique(vector<T> &a) { sort(a.begin(), a.end()), a.erase(unique(a.begin(), a.end()), a.end()); }
 int popcnt(szt x) { return __builtin_popcountll(x); }
+using vd = vector<double>;
+
+
+#endif
+mt19937_64 rng;
+double rndd() { return rng() / (double)(szt)-1; }
+ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
+#include <ctime>
+
 void init() {}
 
-auto Main(int = 0) {
-    szt n, m;
-    cin >> n >> m;
-    vll a(n + 1), b(m + 1);
-    cin >> a >> b;
-    vll ans(n + m + 3);
-    for (szt i = 0; i <= n; i++) {
-        for (szt j = 0; j <= m; j++) {
-            ans[i + j] += a[i] * b[j];
-        }
+using vd = vector<double>;
+
+bool check(const string &s) {
+    for (szt i = 1; i < s.length(); i++) if (s[i] != s[i - 1]) return false;
+    return true;
+}
+
+szt run(string s, szt n) {
+    szt t = 0;
+    while (!check(s)) {
+        t++;
+        szt u = rnd(0, n - 1), v;
+        while ((v = rnd(0, n - 1)) == u);
+        s[v] = s[u];
     }
-    while (ans.size() > 1 && !ans.back()) ans.pop_back();
-    return ans;
+    return t;
+}
+
+auto Main(int = 0) {
+    rng.seed(time(0));
+    string s;
+    cin >> s;
+    szt n = s.length();
+    szt T = 0;
+    szt sum = 0;
+    while (clock() < 1.8 * CLOCKS_PER_SEC) {
+        sum += run(s, n);
+        T++;
+    }
+    return sum * 1.0 / T;
 }
 
 int main() {
@@ -40,7 +65,7 @@ int main() {
     // cin >> C;
     for (int c = 0; c < C; c++) {
         [[maybe_unused]] auto ans = Main(c);
-        cout << ans << "\n";
+        cout << fixed << setprecision(1) << ans << "\n";
         // cout << OUT[ans] << "\n";
         // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
     }
