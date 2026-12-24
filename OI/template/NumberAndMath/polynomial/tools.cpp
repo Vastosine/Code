@@ -1,5 +1,4 @@
 #include "../../init.cpp"
-#include <ostream>
 
 const double PI = acos(-1);
 using Comp = complex<double>;
