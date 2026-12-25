@@ -106,7 +106,7 @@ class Poly {
     Poly operator*(const Poly &p) const { return NTT(this->a, p.a); }
     Poly &operator*=(const Poly &p) { return *this = NTT(this->a, p.a); }
 
-    Poly inv() const {
+    Poly Inv() const {
         szt n = a.size();
         if (!n) return {};
         assert(a[0]);
@@ -126,7 +126,7 @@ class Poly {
 
     Poly operator^(ll n) const {
         Poly cur = *this, res = 1;
-        if (n < 0) n = -n, cur = cur.inv();
+        if (n < 0) n = -n, cur = cur.Inv();
         while (n) {
             if (n & 1) res *= cur;
             cur *= cur;
