@@ -7,8 +7,7 @@ class Poly {
     Poly(const vector<V> &data) : a(data) {}
     Poly(const NTT<ll> &data) : a((vll) data) {}
     Poly(const initializer_list<ll> &lst) : a(lst) {}
-    Poly(szt n, ll val = 0) : a(n, val) {}
-    Poly() = default;
+    Poly(szt n = 0, ll val = 0) : a(n, val) {}
 
     Poly Inv() const { return Inv(a.size()); }
     Poly Inv(szt len) const {
@@ -29,8 +28,8 @@ class Poly {
         return g;
     }
 
-    Poly qpow(ll n, szt len) const {
-        Poly cur = *this, res = 1;
+    Poly Qpow(ll n, szt len) const {
+        Poly cur = *this, res{1};
         if (n < 0) n = -n, cur = cur.Inv(len);
         while (n) {
             if (n & 1) {
@@ -45,15 +44,15 @@ class Poly {
     }
 
     // cut
-    Poly qpow(ll n) const { return qpow(n, a.size()); }
+    Poly Qpow(ll n) const { return Qpow(n, a.size()); }
     // not cut
-    Poly fullQpow(ll n) const { assert(n < 0); return qpow(n, INF); }
+    Poly fullQpow(ll n) const { assert(n >= 0); return qpow(n, INF); }
 
     // n >= 0 : not cut
     // n < 0 : cut
     Poly operator^(ll n) const {
-        if (n < 0) return qpow(n);
-        else return qpow(n);
+        if (n < 0) return Qpow(n);
+        else return fullQpow(n);
     }
 
     Poly operator+(const Poly &p) const { Poly tmp = *this; return tmp += p; }
