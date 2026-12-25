@@ -5,8 +5,8 @@ class Poly {
     template<typename V>
     Poly(const vector<V> &data) : a(data) {}
     Poly(const NTT<ll> &data) : a((vll) data) {}
-    template<typename V>
-    Poly(const V &val) : a(1, val) {}
+    template<typename V> Poly(const V &val) : a(1, val) {}
+    template<typename V> Poly(szt n, const V &val) : a(n, val) {}
     Poly() = default;
 
     Poly operator*(const Poly &p) const { return NTT(this->a, p.a); }
@@ -36,6 +36,7 @@ class Poly {
         while (n) {
             if (n & 1) res *= cur;
             cur *= cur;
+            n /= 2;
         }
         return res;
     }
@@ -45,6 +46,9 @@ class Poly {
     szt size() { return a.size(); }
     ll &operator[](szt x) { return a[x]; }
     const ll &operator[](szt x) const { return a[x]; }
+
+    auto begin() { return a.begin(); }
+    auto end() { return a.end(); }
 
   private:
     static ll qpow(ll x, ll n, ll m = M) {
@@ -61,6 +65,6 @@ class Poly {
     static ll inv(ll x, ll m = M) {
         return qpow(x, m - 2, m);
     }
-    
+
     vll a;
 };
