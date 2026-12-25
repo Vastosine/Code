@@ -22,195 +22,29 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
-using vt = double;
-using vd = vector<vt>;
-
-class Matrix {
-  public:
-    Matrix(szt n, szt m) : n(n), m(m), a(n, vd(m)) {}
-    Matrix(szt n = 0) : Matrix(n, n) {}
-    template<typename V>
-    Matrix(const vector<V> &data, bool T = false) : n(data.size() * T + !T), m(data.size() * !T + T), a(n, vd(m)) {
-        for (szt i = 0; i < data.size(); i++) {
-            (T ? a[i][0] : a[0][i]) = data[i];
-        }
-    }
-    template<typename V>
-    Matrix(const vector<vector<V>> &data) : n(data.size()), m(data.empty() ? 0 : data[0].size()), a(data) {}
-
-    static Matrix identity(szt n) {
-        Matrix a(n);
-        for (szt i = 0; i < n; i++) a[i][i] = 1;
-        return a;
-    }
-
-    bool canMulti(const Matrix &matrix) const { return m == matrix.n; }
-
-    Matrix operator*(const Matrix &matrix) const {
-        if (!canMulti(matrix)) { assert(false); return {}; }
-        Matrix ans(n, matrix.m);
-        for (szt i = 0; i < n; i++) {
-            for (szt j = 0; j < matrix.m; j++) {
-                __int128 res = 0;
-                for (szt k = 0; k < m; k++) {
-                    res += a[i][k] * matrix[k][j];
-                }
-                ans[i][j] = res;
-            }
-        }
-        return ans;
-    }
-
-    Matrix &operator*=(const Matrix &matrix) { return *this = *this * matrix; };
-
-    Matrix operator^(szt N) const {
-        if (n != m) { assert(false); return {}; }
-        Matrix cur = *this, res = identity(n);
-        while (N) {
-            if (N & 1) res *= cur;
-            cur *= cur;
-            N /= 2;
-        }
-        return res;
-    }
-
-    Matrix operator^(ll N) const {
-        return N < 0 ? this->inv().second ^ (szt)(-N) : *this ^ (szt)N;
-    }
-
-    template<typename T> Matrix &operator^=(const T &N) { return *this = *this ^ N; }
-
-    vd &operator[](szt id) { return a[id]; }
-    const vd &operator[](szt id) const { return a[id]; }
-
-    friend istream &operator>>(istream &in, Matrix &data) {
-        return in >> data.a;
-    }
-
-    friend ostream &operator<<(ostream &out, const Matrix &data) {
-        return out << data.a;
-    }
-
-    // Extend
-    static vt qpow(vt x, szt n) {
-        vt res = 1;
-        while (n) {
-            if (n & 1) res *= x;
-            x = x * x;
-            n >>= 1;
-        }
-        return res;
-    }
-
-    pair<bool, Matrix> inv() const {
-        assert(n == m);
-        Matrix res = merge(identity(n));
-        auto [r, c] = res.Gauss();
-        for (szt i = 0; i < n; i++) {
-            for (szt j = 0; j < n; j++) {
-                res[i][j] = res[i][j + n];
-            }
-            res[i].resize(n);
-        }
-        res.m = n;
-        return {r == n && c == n, res};
-    }
-
-    Matrix transposition() const {
-        Matrix res(m, n);
-        for (szt i = 0; i < n; i++) {
-            for (szt j = 0; j < m; j++) {
-                res[j][i] = a[i][j];
-            }
-        }
-        return res;
-    }
-
-    // mode = 0 : A | B
-    // mode = 1 : (A^T | B^T)^T
-    Matrix merge(const Matrix &p, bool mode = false) const {\
-        Matrix res = *this;
-        return res.mergeSelf(p, mode);
-    }
-
-    Matrix &mergeSelf(const Matrix &p, bool mode = false) {
-        if (mode) {
-            assert(m == p.m);
-            a.resize(n + p.n);
-            for (szt i = 0; i < p.n; i++) {
-                a[i + n] = p[i];
-            }
-            n += p.n;
-            return *this;
-        }
-        assert(n == p.n);
-        for (szt i = 0; i < n; i++) {
-            a[i].resize(m + p.m);
-            for (szt j = 0; j < p.m; j++) a[i][j + m] = p[i][j];
-        }
-        m += p.m;
-        return *this;
-    }
-
-    Matrix operator!() const { return transposition(); }
-
-    pst Gauss() {
-        auto mul = [&] (szt row, vt x) {
-            for (szt i = 0; i < m; i++) (a[row][i] *= x);
-        };
-        auto add = [&] (szt row, szt ar, vt scale = 1) {
-            for (szt i = 0; i < m; i++) (a[row][i] += a[ar][i] * scale);
-        };
-        szt row, col;
-        for (szt i = 0; i < n; i++) {
-            mul(i, 1 / a[i][i]);
-            if (i < n - 1) add(i + 1, i, -a[i + 1][i]);
-        }
-        for (szt i = n - 1; i; i--) {
-            for (szt j = 0; j < i; j++) {
-                a[j][n] -= a[j][i] * a[i][n];
-                a[j][i] = 0;
-            }
-        }
-        return {row, col};
-    }
-
-    bool operator<=>(const Matrix &p) const = default;
-  private:
-    szt n, m;
-    vector<vd> a;
-};
-
-bool isZero(double x) { return abs(x) < 1e-5; }
+using vd = vector<double>;
 
 vd solve(szt n) {
-    Matrix a(n + 1, n + 2);
-    for (szt x = 1; x < n; x++) {
-        auto f = [&] () { return (double)(x * (n - x)) / ((n - 1) * n); };
-        auto P = [&] (szt x) { return (double) x / n; };
-        a[x][x] = P(x) - P(x) * (1 - 2 * f());
-        if (x) a[x][x - 1] = -P(x - 1) * f();
-        if (x < n) a[x][x + 1] = -P(x + 1) * f();
-        a[x][n + 1] = P(x);
+    vd g(n + 1), dg(n + 1);
+    for (szt i = 1; i < n; i++) {
+        dg[i + 1] = dg[i] + 1.0 / (n - i); 
     }
-    a[0][0] = 1;
-    // // a[0][n + 1] = INF;
-    a[n][n] = 1;
-    // cerr << a << "\n";
-    a.Gauss();
-    return (!a)[n + 1];
+    for (szt i = 2; i <= n; i++) {
+        g[i] = g[i - 1] + dg[i];
+    }
+    return g;
 }
 
 auto Main(int = 0) {
     string s;
     cin >> s;
     szt n = s.length();
+    vd g = solve(n);
     vst c(26);
-    for (szt i = 0; i < n; i++) c[s[i] - 'A']++;
-    auto res = solve(n);
-    double ans = 0;
-    for (auto i : c) ans += res[i] * i;
-    return ans / n;
+    for (auto i : s) c[i - 'A']++;
+    double st = 0;
+    for (szt i : c) st += g[i];
+    return (n - 1) * (g[n] - st);
 }
 
 int main() {

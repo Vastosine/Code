@@ -1,6 +1,7 @@
 // Problem : D. Slime and Biscuits https://codeforces.com/problemset/problem/1349/D
 // Time    : 2026-12-25 10:22:11
 #include <algorithm>
+#include <cassert>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -38,11 +39,15 @@ ll inv(ll x, int m = M) {
     return qpow(x, m - 2, m);
 }
 
-vst solve(szt n, szt N) {
-    vst g(N + 1);
-    szt iN = inv(N);
-    for (szt i = 1; i < N; i++) {
-        g[i + 1] = (n - 1) * inv(N - i) % M * ((N * inv(n) + i * g[i]) % M + M - i * g[i - 1] % M) + g[i];
+vll solve(ll n, ll N) {
+    vll g(N + 1);
+    g[1] = inv(N);
+    for (ll i = 1; i < N; i++) {
+        g[i + 1] = ((1 - i * (n - 1) % M * (g[i - 1] - g[i]) % M) * inv(N - i) % M + M + g[i]) % M;
+        
+        // ll found = i * (g[i - 1] - g[i]) * (n - 1) + (N - i) * (g[i + 1] - g[i]);
+        // ll expect = 1;
+        // cerr << (found - 1) % M << "\n"; 
     }
     return g;
 }
@@ -55,10 +60,10 @@ auto Main(int = 0) {
     szt sum = 0;
     for (auto &x : a) sum += x;
     auto g = solve(n, sum);
-    szt st = 0;
+    ll st = 0;
     // cerr << g << "\n";
     for (auto &x : a) (st += g[x]) %= M;
-    return (g[sum] + M - st) % M;
+    return (g[sum] + M - st) * sum % M * (n - 1) % M * inv(n) % M;
 }
 
 int main() {
