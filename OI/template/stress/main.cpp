@@ -13,8 +13,8 @@ namespace Gen {
 
 namespace Test {
 #define XSTR(x) #x
-#define luogu(x) XSTR(D:/code/OI/luogu/problems/x.cpp)
-#define CF(x) XSTR(D:/code/OI/codeforces/x.cpp)
+#define luogu(x) XSTR(D:/code/OI/problems/x.cpp)
+#define CF(x) XSTR(D:/code/OI/problems/x.cpp)
 #define CFContest(x, y) XSTR(D:/code/OI/contests/CF/x/x##y.cpp)
 #include "test.cpp"
 // #include luogu(P1272)

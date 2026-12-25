@@ -34,7 +34,7 @@ int main() {
 //     szt T = 100;
 //     string workspace = "D:/code/";
 //     string brute = workspace + "..cpp";
-//     string test = workspace + "OI/luogu/problems/P4072.cpp";
+//     string test = workspace + "OI/problems/old/2026/12/03/P4072_3.cpp";
 //     string bruteOut = workspace + "tmp/brute.exe";
 //     string testOut = workspace + "tmp/test.exe";
 //     string input = workspace + "IO/in.in";
