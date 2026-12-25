@@ -46,7 +46,7 @@ class Poly {
     // cut
     Poly Qpow(ll n) const { return Qpow(n, a.size()); }
     // not cut
-    Poly fullQpow(ll n) const { assert(n >= 0); return qpow(n, INF); }
+    Poly fullQpow(ll n) const { assert(n >= 0); return Qpow(n, INF); }
 
     // n >= 0 : not cut
     // n < 0 : cut
