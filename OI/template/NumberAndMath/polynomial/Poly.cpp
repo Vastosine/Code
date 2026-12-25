@@ -72,6 +72,14 @@ class Poly {
     }
     Poly &operator/=(const Poly &p) { return *this = (*this / p).first; }
     Poly &operator%=(const Poly &p) { return *this = (*this / p).second; }
+    Poly operator*(ll x) const { Poly tmp = *this; return tmp *= x; }
+    Poly &operator*=(ll x) {
+        fix(x);
+        for (auto &i : a) i = (i * x) % M;
+        return *this;
+    }
+    Poly operator/(ll x) const { return *this * inv(x); }
+    Poly &operator/=(ll x) { return *this *= inv(x); }
 
     szt size() const { return a.size(); }
     ll &operator[](szt x) { return a[x]; }
@@ -116,6 +124,36 @@ class Poly {
         return (!(**this * this->Inv()).resize(a.size())).resize(a.size());
     }
 
+    Poly exp() const {
+        assert(!a[0]);
+        Poly g{1}, tmp;
+        szt n = a.size();
+        for (szt m = 1; m < n; ) {
+            Min(m <<= 1, n);
+            g.resize(m);
+            (tmp = *this).resize(m)[0]++;
+            g = g * (tmp - g.ln());
+            g.resize(m);
+        }
+        return g.resize(n);
+    }
+
+    Poly sqrt() const {
+        assert(a[0] == 1);
+        Poly g{1}, tmp;
+        szt n = a.size();
+        for (szt m = 1; m < n; ) {
+            Min(m <<= 1, n);
+            g.resize(m);
+            g = (g + (*this * g.Inv()).resize(m)) / 2;
+        }
+        return g.resize(n);
+    }
+
+    friend Poly ln(const Poly &p) { return p.ln(); }
+    friend Poly exp(const Poly &p) { return p.exp(); }
+    friend Poly sqrt(const Poly &p) { return p.sqrt(); }
+
   private:
     static ll &fix(ll &x) { return x = (x % M + M) % M; }
     void clean() { while (!a.empty() && !a.back()) a.pop_back(); }
@@ -135,7 +173,6 @@ class Poly {
         return qpow(x, m - 2, m);
     }
 
-
     vll a;
 };
 
@@ -144,5 +181,5 @@ int main() {
     cin >> n;
     Poly a(n);
     cin >> a;
-    cout << a.ln();
+    cout << a.sqrt();
 }
