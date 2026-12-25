@@ -1,16 +1,14 @@
 #include "../../init.cpp"
 
-const szt M = 1e9 + 7;
+const ll M = 1e9 + 7;
 
-// template<szt M = M>
+// template<ll M = M>
 class Matrix {
   public:
-    using ll = long long;
-    using vd = vector<ll>;
-    Matrix(szt n, szt m) : n(n), m(m), a(n, vd(m)) {}
+    Matrix(szt n, szt m) : n(n), m(m), a(n, vll(m)) {}
     Matrix(szt n = 0) : Matrix(n, n) {}
     template<typename V>
-    Matrix(const vector<V> &data, bool T = false) : n(data.size() * T + !T), m(data.size() * !T + T), a(n, vd(m)) {
+    Matrix(const vector<V> &data, bool T = false) : n(data.size() * T + !T), m(data.size() * !T + T), a(n, vll(m)) {
         for (szt i = 0; i < data.size(); i++) {
             (T ? a[i][0] : a[0][i]) = data[i];
         }
@@ -60,8 +58,8 @@ class Matrix {
 
     template<typename T> Matrix &operator^=(const T &N) { return *this = *this ^ N; }
 
-    vd &operator[](szt id) { return a[id]; }
-    const vd &operator[](szt id) const { return a[id]; }
+    vll &operator[](szt id) { return a[id]; }
+    const vll &operator[](szt id) const { return a[id]; }
 
     friend istream &operator>>(istream &in, Matrix &data) {
         return in >> data.a;
@@ -162,10 +160,10 @@ class Matrix {
         return {row, col};
     }
 
-    bool operator<=>(const Matrix &p) const = default;
+    bool operator==(const Matrix &p) const = default;
   private:
     szt n, m;
-    vector<vd> a;
+    vector<vll> a;
 };
 
 // int main() {
