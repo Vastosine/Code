@@ -2,6 +2,7 @@
 // Time    : 2026-12-24 16:39:08
 #include <algorithm>
 #include <cassert>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -154,10 +155,6 @@ class Matrix {
     Matrix operator!() const { return transposition(); }
 
     pst Gauss() {
-        auto findNonZero = [&] (szt col, szt row) {
-            while (row < n && !a[row][col]) row++;
-            return row;
-        };
         auto mul = [&] (szt row, vt x) {
             for (szt i = 0; i < m; i++) (a[row][i] *= x);
         };
@@ -165,14 +162,14 @@ class Matrix {
             for (szt i = 0; i < m; i++) (a[row][i] += a[ar][i] * scale);
         };
         szt row, col;
-        for (row = 0, col = 0; row < n; row++, col++) {
-            szt x;
-            while (col < m && (x = findNonZero(col, row)) == n) col++;
-            if (col == m) break;
-            if (x != row) swap(a[x], a[row]);
-            mul(row, 1 / a[row][col]);
-            for (szt i = 0; i < n; i++) {
-                if (i != row && a[i][col]) add(i, row, -a[i][col]);
+        for (szt i = 0; i < n; i++) {
+            mul(i, 1 / a[i][i]);
+            if (i < n - 1) add(i + 1, i, -a[i + 1][i]);
+        }
+        for (szt i = n - 1; i; i--) {
+            for (szt j = 0; j < i; j++) {
+                a[j][n] -= a[j][i] * a[i][n];
+                a[j][i] = 0;
             }
         }
         return {row, col};
@@ -186,22 +183,20 @@ class Matrix {
 
 bool isZero(double x) { return abs(x) < 1e-5; }
 
-double f(double x, double n) {
-    return x * (n - x) / ((n - 1) * n);
-}
-
-double g(double x, double n) {
-    return (x * (x - 1) + (n - x) * (n - x - 1)) / ((n - 1) * n);
-}
-
 vd solve(szt n) {
     Matrix a(n + 1, n + 2);
-    for (szt i = 0; i <= n; i++) {
-        if (i) a[i][i - 1] = f(i, n);
-        a[i][i] = 1 - g(i, n);
-        if (i < n) a[i][i + 1] = f(i, n);
-        a[i][n + 1] = 1;
+    for (szt x = 1; x < n; x++) {
+        auto f = [&] () { return (double)(x * (n - x)) / ((n - 1) * n); };
+        auto P = [&] (szt x) { return (double) x / n; };
+        a[x][x] = P(x) - P(x) * (1 - 2 * f());
+        if (x) a[x][x - 1] = -P(x - 1) * f();
+        if (x < n) a[x][x + 1] = -P(x + 1) * f();
+        a[x][n + 1] = P(x);
     }
+    a[0][0] = 1;
+    // // a[0][n + 1] = INF;
+    a[n][n] = 1;
+    // cerr << a << "\n";
     a.Gauss();
     return (!a)[n + 1];
 }
@@ -212,7 +207,10 @@ auto Main(int = 0) {
     szt n = s.length();
     vst c(26);
     for (szt i = 0; i < n; i++) c[s[i] - 'A']++;
-    return solve(n);
+    auto res = solve(n);
+    double ans = 0;
+    for (auto i : c) ans += res[i] * i;
+    return ans / n;
 }
 
 int main() {
@@ -221,7 +219,7 @@ int main() {
     // cin >> C;
     for (int c = 0; c < C; c++) {
         [[maybe_unused]] auto ans = Main(c);
-        cout << ans << "\n";
+        cout << fixed << setprecision(1) << ans << "\n";
         // cout << OUT[ans] << "\n";
         // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
     }
