@@ -43,5 +43,3 @@ int main() {
     cin >> x >> n;
     cout << qpow(x, n) << "\n" << inv(x);
 }
-
-// 2min
