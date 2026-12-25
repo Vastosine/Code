@@ -56,8 +56,9 @@ class Poly {
     Poly &operator*=(const Poly &p) { return *this = NTT(this->a, p.a); }
     Poly &operator^=(ll n) { return *this = *this ^ n; }
     pair<Poly, Poly> operator/(const Poly &p) const {
-        szt n = a.size(), m = p.size(), k = n - m + 1;
         Poly f = *this, g = p;
+        g.clean();
+        szt n = a.size(), m = g.size(), k = n - m + 1;
         f.reverse();
         f.resize(k);
         g.reverse();
@@ -89,8 +90,29 @@ class Poly {
     void reverse() { Reverse(a);}
     void resize(szt n) { a.resize(n);}
 
+    // df/dx
+    Poly operator*() const {
+        Poly res(a.size() - 1);
+        for (szt i = 1; i < a.size(); i++) {
+            res[i - 1] = a[i] * i % M;
+        }
+        res.clean();
+        return res;
+    }
+
+    // integral f * dx
+    Poly operator!() const {
+        Poly res(a.size() + 1);
+        for (szt i = 1; i <= a.size(); i++) {
+            res[i] = a[i - 1] * inv(i) % M;
+        }
+        res.clean();
+        return res;
+    }
+
   private:
     static ll &fix(ll &x) { return x = (x % M + M) % M; }
+    void clean() { while (!a.empty() && !a.back()) a.pop_back(); }
 
     static ll qpow(ll x, ll n, ll m = M) {
         x = (x % m + m) % m;
@@ -107,6 +129,7 @@ class Poly {
         return qpow(x, m - 2, m);
     }
 
+
     vll a;
 };
 
@@ -118,5 +141,7 @@ int main() {
     Poly a(n), b(m);
     cin >> a >> b;
     auto [q, r] = a / b;
-    cout << q << "\n" << r;
+    cout << q << "\n" << r << "\n";
+    cout << *a << "\n";
+    cout << !*a << "\n";
 }
