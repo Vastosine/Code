@@ -29,15 +29,31 @@ class Poly {
         return g;
     }
 
-    Poly operator^(ll n) const {
-        Poly cur = *this, res{1};
-        if (n < 0) n = -n, cur = cur.Inv();
+    Poly qpow(ll n, szt len) const {
+        Poly cur = *this, res = 1;
+        if (n < 0) n = -n, cur = cur.Inv(len);
         while (n) {
-            if (n & 1) res *= cur;
+            if (n & 1) {
+                res *= cur;
+                if (res.size() > len) res.resize(len);
+            }
             cur *= cur;
             n /= 2;
+            if (cur.size() > len) cur.resize(len);
         }
         return res;
+    }
+
+    // cut
+    Poly qpow(ll n) const { return qpow(n, a.size()); }
+    // not cut
+    Poly fullQpow(ll n) const { assert(n < 0); return qpow(n, INF); }
+
+    // n >= 0 : not cut
+    // n < 0 : cut
+    Poly operator^(ll n) const {
+        if (n < 0) return qpow(n);
+        else return qpow(n);
     }
 
     Poly operator+(const Poly &p) const { Poly tmp = *this; return tmp += p; }
@@ -101,6 +117,7 @@ class Poly {
 
     // df/dx
     Poly operator*() const {
+        if (a.empty()) return {};
         Poly res(a.size() - 1);
         for (szt i = 1; i < a.size(); i++) {
             res[i - 1] = a[i] * i % M;
@@ -140,12 +157,12 @@ class Poly {
 
     Poly sqrt() const {
         assert(a[0] == 1);
-        Poly g{1}, tmp;
+        Poly g{1};
         szt n = a.size();
         for (szt m = 1; m < n; ) {
             Min(m <<= 1, n);
             g.resize(m);
-            g = (g + (*this * g.Inv()).resize(m)) / 2;
+            g = (g + (Poly(*this).resize(m) * g.Inv()).resize(m)) / 2;
         }
         return g.resize(n);
     }
