@@ -1,4 +1,5 @@
 #include "NTT.cpp"
+#include <cassert>
 
 class Poly {
   public:
@@ -87,8 +88,8 @@ class Poly {
         return out << data.a;
     }
 
-    void reverse() { Reverse(a);}
-    void resize(szt n) { a.resize(n);}
+    Poly &reverse() { return Reverse(a), *this;}
+    Poly &resize(szt n) { return a.resize(n), *this;}
 
     // df/dx
     Poly operator*() const {
@@ -108,6 +109,11 @@ class Poly {
         }
         res.clean();
         return res;
+    }
+
+    Poly ln() const {
+        assert(a[0] == 1);
+        return (!(**this * this->Inv()).resize(a.size())).resize(a.size());
     }
 
   private:
@@ -134,14 +140,9 @@ class Poly {
 };
 
 int main() {
-    szt n, m;
-    cin >> n >> m;
-    n++;
-    m++;
-    Poly a(n), b(m);
-    cin >> a >> b;
-    auto [q, r] = a / b;
-    cout << q << "\n" << r << "\n";
-    cout << *a << "\n";
-    cout << !*a << "\n";
+    szt n;
+    cin >> n;
+    Poly a(n);
+    cin >> a;
+    cout << a.ln();
 }
