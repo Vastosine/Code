@@ -1,5 +1,4 @@
 #include "../init.cpp"
-#include <cassert>
 
 ll exgcd(ll a, ll b, ll &x, ll &y) {
     if (!b) return x = 1, y = 0, a;
@@ -18,7 +17,7 @@ ll exgcdN(ll a, ll b, ll &x, ll &y) {
     return g;
 }
 
-ll inv(ll x, ll n) {
+ll Inv(ll x, ll n) {
     ll p, q;
     exgcdN(x, n, p, q);
     return (p % n + n) % n;
@@ -57,12 +56,4 @@ ll exCRT(const vector<T> &a) {
         m = m / __gcd(m, u) * u;
     }
     return cur;
-}
-
-int main() {
-    szt n;
-    cin >> n;
-    vector<pll> a(n);
-    cin >> a;
-    cout << exCRT(a);
 }
