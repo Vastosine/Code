@@ -1,9 +1,5 @@
+#include "../init.cpp"
 #include <cassert>
-#include <cmath>
-
-using namespace std;
-
-#define ll long long
 
 ll exgcd(ll a, ll b, ll &x, ll &y) {
     if (!b) return x = 1, y = 0, a;
@@ -28,13 +24,45 @@ ll inv(ll x, ll n) {
     return (p % n + n) % n;
 }
 
+template<typename T>
+ll CRT(const vector<T> &a) {
+    ll n = 1;
+    ll res = 0;
+    for (auto &[m, x] : a) n *= m;
+    for (auto &[m, x] : a) {
+        __int128 p = n / m;
+        __int128 tmp = inv(p, m) * p % n * x % n;
+        (res += tmp) %= n;
+    }
+    return res;
+}
+
+template<typename T>
+ll exCRT(T m1, T a1, T m2, T a2) {
+    ll p, q;
+    if (a1 > a2) swap(a1, a2), swap(m1, m2);
+    ll g = exgcdN(m1, -m2, p, q), d = a2 - a1;
+    assert(d % g == 0);
+    ll M = m1 / g * m2;
+    return ((a1 + (__int128) p * (d / g) % M * m1) % M % M + M) % M;
+}
+
+template<typename T>
+ll exCRT(const vector<T> &a) {
+    if (a.empty()) return 0;
+    auto [m, cur] = a[0];
+    for (szt i = 1; i < a.size(); i++) {
+        auto &[u, v] = a[i];
+        cur = exCRT(m, cur, u, v);
+        m = m / __gcd(m, u) * u;
+    }
+    return cur;
+}
+
 int main() {
-    for (ll a = -50; a <= 50; a++) {
-        for (ll b = -50; b <= 50; b++) {
-            if (!a && !b) continue;
-            ll x, y, g = exgcdN(a, b, x, y);
-            assert(a * x + b * y == g);
-            assert(g > 0);
-        }
-    } 
+    szt n;
+    cin >> n;
+    vector<pll> a(n);
+    cin >> a;
+    cout << exCRT(a);
 }
