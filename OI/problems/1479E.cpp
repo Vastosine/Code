@@ -2,6 +2,7 @@
 // Time    : 2026-12-25 14:58:13
 #include <algorithm>
 #include <iostream>
+#include <map>
 #include <string>
 #include <vector>
 using namespace std; typedef long long ll; typedef vector<bool> vb; typedef vector<int> vi; typedef vector<ll> vll; typedef pair<int, int> pii; typedef pair<ll, ll> pll;
@@ -38,27 +39,41 @@ ll inv(ll x, int m = M) {
     return qpow(x, m - 2, m);
 }
 
-vll solve(ll n, ll m) {
-    Min(m, n);
-    vll g(m + 1);
-    for (ll i = 1; i < m; i++) {
-        g[i + 1] = ((1 - (2 * n - i) * (g[i - 1] - g[i]) % M + n * g[1]) % M * inv(n - i) % M + M + g[i]) % M;
+auto G(ll n, const vll &lst) {
+    ll Pn = 1, Pd = 1, Sn = 1, Sd = 1;
+    auto tmp = lst;
+    Unique(tmp);
+    map<ll, ll> res;
+    auto it = tmp.begin();
+    for (ll i = 1; i < tmp.back(); i++) {
+        while (*it <= i) it++;
+
+        Pn = Pn * (2 * n - i) % M;
+        Pd = Pd * (n - i) % M;
+        Sn = (Pn * Sd + Pd * Sn) % M;
+        Sd = Sd * Pd % M;
+
+        if (i + 1 == *it) {
+            res[i + 1] = (Sn * inv(Sd) + M - i - 1) % M;
+        }
     }
-    return g;
+    return res;
 }
 
 auto Main(int = 0) {
     szt m;
     cin >> m;
-    vst a(m);
+    vll a(m);
     cin >> a;
     szt n = 0;
     for (auto &i : a) n += i;
-    auto g = solve(n, n);
+    a.push_back(n);
+    auto g = G(n, a);
     szt st = 0, ed = g[n];
+    a.pop_back();
     // cerr << g << "\n";
     for (auto &i : a) (st += g[i]) %= M;
-    return (ed + M - st) * 2 * n % M;
+    return (ed + M - st) * 2 % M;
 }
 
 int main() {
