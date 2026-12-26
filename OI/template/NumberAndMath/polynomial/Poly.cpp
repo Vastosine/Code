@@ -197,5 +197,9 @@ int main() {
     cin >> n;
     Poly a(n);
     cin >> a;
-    cout << a.sqrt();
+    cout << Poly{0, 1, 1} * (a ^ 2) << "\n";
+    cout << Poly{0, 1, 1} * (a ^ 3) << "\n";
+    cout << Poly{0, 1, 1} * (a ^ 4) << "\n";
+    cout << (a ^ 4) << "\n";
+    cout << (a ^ 5) << "\n";
 }
