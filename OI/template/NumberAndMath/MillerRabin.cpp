@@ -2,6 +2,8 @@
 
 const int MRP[] = {2,325,9375,28178,450775,9780504,1795265022};
 
+using u128 = __uint128_t;
+
 template<typename T = ll>
 T qpow(T x, T n, T m) {
     x = (x % m + m) % m;
@@ -19,7 +21,7 @@ bool MillerRabin(szt n) {
     szt u = n - 1, t = 0;
     while (!(u & 1)) t++, u /= 2;
     auto test = [&] (szt a) {
-        auto x = qpow<__uint128_t>(a, u, n);
+        auto x = qpow<u128>(a, u, n);
         if (!x || x == 1 || x == n - 1) return true;
         for (szt i = 0; i < t; i++, x = x * x % n) {
             if (x == n - 1) return true;
@@ -34,12 +36,49 @@ bool MillerRabin(szt n) {
     return true;
 }
 
+mt19937_64 rng;
+ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
+
+szt PollardRho(szt n) {
+    if (MillerRabin(n)) return n;
+    if (n == 4) return 2;
+    while (true) {
+        szt c = rnd(1, n - 1), x = rnd(1, n - 1), y = x;
+        auto f = [&] (u128 x) { return (x * x % n + c) % n; };
+        szt d = 1;
+        while (d == 1) {
+            x = f(x);
+            y = f(f(y));
+            if ((d = gcd(n, x - y)) == 1) d = gcd(n, y - x);
+        }
+        if (d != n) return d;
+    }
+}
+
+vst factorize(szt n) {
+    vst f;
+    if (n <= 1) return f;
+    vst o(1, n);
+    for (szt i = 0; i < o.size(); i++) {
+        szt x = o[i];
+        if (x == 1) continue;
+        szt d = PollardRho(x);
+        if (d == x) f.push_back(x);
+        else o.push_back(x / d), o.push_back(d);
+    }
+    Sort(f);
+    return f;
+}
+
 int main() {
+    rng.seed(time(0));
     szt n;
     cin >> n;
     while (n--) {
         szt x;
         cin >> x;
-        cout << MillerRabin(x) << "\n";
+        szt res = factorize(x).back();
+        if (res == x) cout << "Prime\n";
+        else cout << res << "\n";
     }
 }
