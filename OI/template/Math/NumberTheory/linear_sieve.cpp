@@ -1,16 +1,13 @@
 #include "../../init.cpp"
 
-vst primes;
-vb is;
+vi lp, primes;
 void sieve(szt n) {
-    is.assign(n + 1, 1);
-    is[0] = is[1] = 0;
+    primes.clear(); lp.assign(n + 1, 0);
     for (szt i = 2; i <= n; i++) {
-        if (is[i]) primes.push_back(i);
+        if (!lp[i]) primes.push_back(i), lp[i] = i;
         for (szt p : primes) {
-            if (1ll * i * p > n) break;
-            is[i * p] = 0;
-            if (i % p == 0) break;
+            if (p > lp[i] || i * p > n) break;
+            lp[i * p] = p;
         }
     }
 }
