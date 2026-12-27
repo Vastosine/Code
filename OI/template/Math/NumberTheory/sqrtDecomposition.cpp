@@ -12,7 +12,7 @@ ll sqrtDecomposition(szt n, F &&preSum) {
 }
 
 template<typename T>
-ll sqrtDecomposition(szt n, const vector<T> &preSum) {
+ll sqrtDecompositionArray(szt n, T &&preSum) {
     return sqrtDecomposition(n, [&] (szt n) { return n > preSum.size() ? preSum.back() : preSum[n]; });
 }
 
@@ -21,6 +21,9 @@ szt sqrtDecomposition(szt n) { return sqrtDecomposition(n, [] (szt n) { return n
 int main() {
     szt n;
     cin >> n;
+    // vst a(n + 1);
+    // for (szt i = 1; i <= n; i++) a[i] = a[i - 1] + i * i;
+    // cout << sqrtDecompositionArray(n, a);
     cout << sqrtDecomposition(n, [] (szt n) { return n * (n + 1) * (n * 2 + 1) / 6; });
     return 0;
 }
