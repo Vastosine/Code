@@ -4,8 +4,8 @@
 #include "../Utilty/log.cpp"
 
 namespace Brute {
-#include "D:\code\OI\template\NumberAndMath\BSGS.cpp"
-// #include "brute.cpp"
+// #include "D:\code\OI\template\Math\NumberTheory\sqrtDecomposition.cpp"
+#include "brute.cpp"
 }
 
 namespace Gen {
@@ -17,7 +17,7 @@ namespace Test {
 #define luogu(x) XSTR(D:/code/OI/problems/x.cpp)
 #define CF(x) XSTR(D:/code/OI/problems/x.cpp)
 #define CFContest(x, y) XSTR(D:/code/OI/contests/CF/x/x##y.cpp)
-#include "D:\code\OI\template\NumberAndMath\BSGS.cpp"
+#include "D:\code\OI\template\Math\NumberTheory\sqrtDecomposition.cpp"
 // #include luogu(P1272)
 // #include CFContest(2297, D1)
 #undef XSTR
