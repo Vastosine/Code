@@ -19,32 +19,22 @@ ll sqrtDecompositionArray(szt n, T &&preSum, bool up = false) {
 
 ll eFunction(ll x) { return x == 1; }
 ll idFunction(ll x) { return x; }
-ll muFunction(ll x) {
-    ll res = 1;
-    while (x > 1) {
-        szt p = lp[x];
-        x /= p;
-        if (x % p == 0) return 0;
-        res = -res;
-    }
-    return res;
-}
 
-vi preM;
+vi Mu;
 void getPreM(szt n) {
-    preM.assign(n + 1, 0);
+    Mu.assign(n + 1, 0);
     for (szt i = 1; i <= n; i++) {
-        preM[i] = preM[i - 1] + muFunction(i);
+        Mu[i] = Mu[i - 1] + mu[i];
     }
 }
 
 szt sqrtDecompositionDefault(szt n, bool up = false) { return sqrtDecomposition(n, [] (szt n) { return n; }, up); }
 
 template<typename F>
-ll sqrtDecomposition2D(szt n, szt m, F &&S) {
+ll sqrtDecomposition2D(int n, int m, F &&S) {
     ll res = 0;
-    for (szt l = 0, r = 0; l < min(n, m); l = r) {
-        ll x = n / (l + 1), y = m / (l + 1);
+    for (int l = 0, r = 0; l < min(n, m); l = r) {
+        int x = n / (l + 1), y = m / (l + 1);
         r = min(n / x, m / y);
         res += x * y * (S(r) - S(l));
     }
@@ -52,18 +42,19 @@ ll sqrtDecomposition2D(szt n, szt m, F &&S) {
 }
 
 template<typename T>
-ll sqrtDecomposition2DArray(szt n, szt m, T &&preSum) {
+ll sqrtDecomposition2DArray(int n, int m, T &&preSum) {
     return sqrtDecomposition2D(n, m, [&] (szt n) { return n < preSum.size() ? preSum[n] : preSum.empty() ? 0 : preSum.back(); });
 }
 
 int main() {
+    sieve(1e7);
     getPreM(1e7);
     szt n;
     cin >> n;
     while (n--) {
         szt x, y;
         cin >> x >> y;
-        cout << sqrtDecomposition2DArray(x, y, preM) << "\n";
+        cout << sqrtDecomposition2DArray(x, y, Mu) << "\n";
     }
     return 0;
 }
