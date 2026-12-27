@@ -36,15 +36,14 @@ bool MillerRabin(szt n) {
     return true;
 }
 
-mt19937_64 rng;
-ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
+mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
 
 szt PollardRho(szt n) {
     if (MillerRabin(n)) return n;
-    if (n == 4) return 2;
+    if (!(n & 1)) return 2;
     static const szt R = 127;
     auto solve = [&] () {
-        szt c = rnd(1, n - 1), s = 0, t = 0, g = 1;
+        szt c = rng() % (n - 1) + 1, s = 0, t = 0, g = 1;
         auto f = [&] (u128 x) { return (x * x % n + c) % n; };
         auto mul = [&] (u128 x, u128 y) { return (x * y) % n; };
         for (szt r = 1; ; r <<= 1, s = t) {
@@ -66,7 +65,7 @@ szt PollardRho(szt n) {
 
 vst factorize(szt n) {
     vst f;
-    if (n <= 1) return f;
+    if (n <= 1) return {n};
     vst o(1, n);
     for (szt i = 0; i < o.size(); i++) {
         szt x = o[i];
