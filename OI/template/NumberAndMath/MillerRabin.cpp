@@ -42,17 +42,26 @@ ll rnd(ll l, ll r) { return rng() % (r - l + 1) + l; }
 szt PollardRho(szt n) {
     if (MillerRabin(n)) return n;
     if (n == 4) return 2;
-    while (true) {
-        szt c = rnd(1, n - 1), x = rnd(1, n - 1), y = x;
+    static const szt R = 127;
+    auto solve = [&] () {
+        szt c = rnd(1, n - 1), s = 0, t = 0, g = 1;
         auto f = [&] (u128 x) { return (x * x % n + c) % n; };
-        szt d = 1;
-        while (d == 1) {
-            x = f(x);
-            y = f(f(y));
-            if ((d = gcd(n, x - y)) == 1) d = gcd(n, y - x);
+        auto mul = [&] (u128 x, u128 y) { return (x * y) % n; };
+        for (szt r = 1; ; r <<= 1, s = t) {
+            szt val = 1;
+            for (szt i = 1; i <= r; i++) {
+                t = f(t);
+                val = mul(val, t > s ? t - s : s - t);
+                if (i % R == 0 || i == r) {
+                    g = gcd(val, n);
+                    if (g > 1) return g;
+                }
+            }
         }
-        if (d != n) return d;
-    }
+    };
+    szt res;
+    while ((res = solve()) == n);
+    return res;
 }
 
 vst factorize(szt n) {
