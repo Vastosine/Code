@@ -1,4 +1,4 @@
-#include "../init.cpp"
+#include "../../init.cpp"
 
 vst split(szt x) {
     vst lst;

@@ -1,4 +1,4 @@
-#include "../init.cpp"
+#include "../../init.cpp"
 
 const ll M = (1 << 23) * 7 * 17 + 1;
 // const ll M = 1e9 + 7;

@@ -1,4 +1,4 @@
-#include "../init.cpp"
+#include "../../init.cpp"
 
 const int MRP[] = {2,325,9375,28178,450775,9780504,1795265022};
 
