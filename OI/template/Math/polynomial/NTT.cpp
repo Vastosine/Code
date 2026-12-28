@@ -49,6 +49,19 @@ class NTT {
 
     NTT(const vector<T> &A, const vector<T> &B) : n(A.size()), m(B.size()), s((A.empty() || B.empty()) ? 0 : n + m - 1) {
         if (!s) return ;
+
+        if (min(n, m) < 60) {
+            a.resize(n), b.resize(m), c.resize(s);
+            for (szt i = 0; i < n; i++) a[i] = (A[i] % M + M) % M;
+            for (szt i = 0; i < m; i++) b[i] = (B[i] % M + M) % M;
+            for (szt i = 0; i < n; i++) {
+                for (szt j = 0; j < m; j++) {
+                    (c[i + j] += a[i] * b[j] % M) %= M;
+                }
+            }
+            return;
+        }
+
         k = 0, N = 1;
         while (N < s) k++, N <<= 1;
         assert((M - 1) % N == 0);

@@ -246,11 +246,12 @@ class Poly {
 
         template<typename T>
         Poly insert(const vector<T> &X, const vector<T> &Y) {
-            vll Z = (*p[1]).calculate(X);
+            if (!n) return {};
+            vll Z = calculate(*p[1]);
             vll w(n);
             vector<Poly> res(n << 2);
             for (szt i = 0; i < n; i++) {
-                w[i] = Y[i] * inv(Z[i]);
+                w[i] = (Y[i] % M + M) % M * inv(Z[i]) % M;
             }
             for (szt i = o.size() - 1; ~i; i--) {
                 szt u = o[i];
