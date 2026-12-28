@@ -1,14 +1,12 @@
 #include "NTT.cpp"
-#include <cassert>
-#include <vector>
 
 class Poly {
   public:
     template<typename V>
-    Poly(const vector<V> &data) : a(data) {}
-    Poly(const NTT<ll> &data) : a((vll) data) {}
-    Poly(const initializer_list<ll> &lst) : a(lst) {}
-    Poly(szt n = 0, ll val = 0) : a(n, val) {}
+    Poly(const vector<V> &data) : a(data) { Fix(); }
+    Poly(const NTT &data) : a((vll) data) {}
+    Poly(const initializer_list<ll> &lst) : a(lst) { Fix(); }
+    Poly(szt n = 0, ll val = 0) : a(n, fix(val)) {}
 
     Poly Inv() const { return Inv(a.size()); }
     Poly Inv(szt len) const {
@@ -48,6 +46,29 @@ class Poly {
     Poly Qpow(ll n) const { return Qpow(n, a.size()); }
     // not cut
     Poly fullQpow(ll n) const { assert(n >= 0); return Qpow(n, INF); }
+
+    Poly Qpow(const string &s) const {
+        szt n = 0, m = 0, k = 0;
+        for (int c : s) {
+            n = (n * 10 + c - '0') % M;
+            k = (k * 10 + c - '0') % (M - 1);
+            m = max({m, m * 10 + c - '0', a.size()});
+        }
+        if (!n) return Poly{1}.resize(a.size());
+        szt len = 0;
+        while (len < a.size() && !a[len]) len++;
+        szt pos = len * m;
+        if (pos >= a.size()) return Poly{1}.resize(a.size());
+        Poly p(a.size() - len * m);
+        ll C = a[len], iC = inv(C);
+        for (szt i = 0; i < p.size(); i++) {
+            p[i] = a[i] * iC % M;
+        }
+        p = p.Qpow(n);
+        Poly res(a.size());
+        for (szt i = pos; i < a.size(); i++) res[i] = p[i - pos];
+        return res * Qpow(C, k);
+    }
 
     // n >= 0 : not cut
     // n < 0 : cut
@@ -177,11 +198,13 @@ class Poly {
     vll calculate(const vector<T> &X) { return MultiTree(X).calculate(*this); }
 
     template<typename T>
-    Poly(const vector<T> &X, const vector<T> &Y) : Poly(MultiTree(X).insert(X, Y)) {}
+    Poly(const vector<T> &X, const vector<T> &Y) : Poly(MultiTree(X).insert(Y)) {}
 
   private:
     static ll &fix(ll &x) { return x = (x % M + M) % M; }
     void clean() { while (!a.empty() && !a.back()) a.pop_back(); }
+
+    void Fix() { for (auto &x : a) fix(x); }
 
     static ll qpow(ll x, ll n, ll m = M) {
         x = (x % m + m) % m;
@@ -245,7 +268,7 @@ class Poly {
         }
 
         template<typename T>
-        Poly insert(const vector<T> &X, const vector<T> &Y) {
+        Poly insert(const vector<T> &Y) {
             if (!n) return {};
             vll Z = calculate(*p[1]);
             vll w(n);
@@ -272,8 +295,9 @@ class Poly {
 
 int main() {
     szt n;
-    cin >> n;
-    vll X(n), Y(n);
-    for (szt i = 0; i < n; i++) cin >> X[i] >> Y[i];
-    cout << Poly(X, Y);
+    string s;
+    cin >> n >> s;
+    Poly a(n);
+    cin >> a;
+    cout << a.Qpow(s);
 }

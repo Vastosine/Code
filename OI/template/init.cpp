@@ -19,5 +19,4 @@ template<typename T> void Unique(vector<T> &a) { sort(a.begin(), a.end()), a.era
 int popcnt(szt x) { return __builtin_popcountll(x); }
 using vd = vector<double>;
 
-
 #endif
