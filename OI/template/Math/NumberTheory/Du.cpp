@@ -21,7 +21,7 @@ ll Du(szt n, const vector<F> &sf, FM &&fm, G &&sg, H &&sh) {
 int main() {
     szt n;
     cin >> n;
-    sieve(1e7);
+    sieve(2e6);
     auto Mu = mu;
     vll Phi(phi.size());
     for (szt i = 1; i < Mu.size(); i++) Mu[i] += Mu[i - 1];

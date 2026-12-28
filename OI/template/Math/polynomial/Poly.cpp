@@ -1,5 +1,6 @@
 #include "NTT.cpp"
 #include <cassert>
+#include <vector>
 
 class Poly {
   public:
@@ -75,6 +76,7 @@ class Poly {
         Poly f = *this, g = p;
         g.clean();
         szt n = a.size(), m = g.size(), k = n - m + 1;
+        if (m > n) return {{}, *this};
         f.reverse();
         f.resize(k);
         g.reverse();
@@ -169,6 +171,39 @@ class Poly {
     friend Poly ln(const Poly &p) { return p.ln(); }
     friend Poly exp(const Poly &p) { return p.exp(); }
     friend Poly sqrt(const Poly &p) { return p.sqrt(); }
+    
+    // extend extend
+    template<typename T>
+    vll calculate(const vector<T> &X) {
+        if (X.empty()) return {};
+        szt m = X.size();
+        vector<Poly> p(m << 2);
+        vst o(1, 1), l(m << 2), r(m << 2);
+        l[1] = 0, r[1] = m - 1;
+        auto add = [&] (szt u, szt L, szt R) {
+            o.push_back(u);
+            l[u] = L, r[u] = R;
+        };
+        for (szt i = 0; i < o.size(); i++) {
+            szt u = o[i];
+            if (l[u] == r[u]) continue;
+            szt mid = (l[u] + r[u]) >> 1;
+            add(u << 1, l[u], mid);
+            add((u << 1) | 1, mid + 1, r[u]);
+        }
+        for (szt i = o.size() - 1; ~i; i--) {
+            szt u = o[i];
+            if (l[u] == r[u]) p[u] = {(M - X[l[u]] % M) % M, 1};
+            else p[u] = p[u << 1] * p[(u << 1) | 1];
+        }
+        vll res(m);
+        for (szt u : o) {
+            if (u == 1) p[u] = (*this / p[u]).second;
+            else p[u] = (p[u >> 1] / p[u]).second;
+            if (l[u] == r[u]) res[l[u]] = p[u][0];
+        }
+        return res;
+    }
 
   private:
     static ll &fix(ll &x) { return x = (x % M + M) % M; }
@@ -193,13 +228,12 @@ class Poly {
 };
 
 int main() {
-    szt n;
-    cin >> n;
-    Poly a(n);
+    szt n, m;
+    cin >> n >> m;
+    Poly a(n + 1);
     cin >> a;
-    cout << Poly{0, 1, 1} * (a ^ 2) << "\n";
-    cout << Poly{0, 1, 1} * (a ^ 3) << "\n";
-    cout << Poly{0, 1, 1} * (a ^ 4) << "\n";
-    cout << (a ^ 4) << "\n";
-    cout << (a ^ 5) << "\n";
+    vll X(m);
+    cin >> X;
+    vll res = a.calculate(X);
+    for (auto &x : res) cout << x << "\n";
 }
