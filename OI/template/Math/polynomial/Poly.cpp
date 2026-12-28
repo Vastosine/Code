@@ -171,39 +171,13 @@ class Poly {
     friend Poly ln(const Poly &p) { return p.ln(); }
     friend Poly exp(const Poly &p) { return p.exp(); }
     friend Poly sqrt(const Poly &p) { return p.sqrt(); }
-    
+
     // extend extend
     template<typename T>
-    vll calculate(const vector<T> &X) {
-        if (X.empty()) return {};
-        szt m = X.size();
-        vector<Poly> p(m << 2);
-        vst o(1, 1), l(m << 2), r(m << 2);
-        l[1] = 0, r[1] = m - 1;
-        auto add = [&] (szt u, szt L, szt R) {
-            o.push_back(u);
-            l[u] = L, r[u] = R;
-        };
-        for (szt i = 0; i < o.size(); i++) {
-            szt u = o[i];
-            if (l[u] == r[u]) continue;
-            szt mid = (l[u] + r[u]) >> 1;
-            add(u << 1, l[u], mid);
-            add((u << 1) | 1, mid + 1, r[u]);
-        }
-        for (szt i = o.size() - 1; ~i; i--) {
-            szt u = o[i];
-            if (l[u] == r[u]) p[u] = {(M - X[l[u]] % M) % M, 1};
-            else p[u] = p[u << 1] * p[(u << 1) | 1];
-        }
-        vll res(m);
-        for (szt u : o) {
-            if (u == 1) p[u] = (*this / p[u]).second;
-            else p[u] = (p[u >> 1] / p[u]).second;
-            if (l[u] == r[u]) res[l[u]] = p[u][0];
-        }
-        return res;
-    }
+    vll calculate(const vector<T> &X) { return MultiTree(X).calculate(*this); }
+
+    template<typename T>
+    Poly(const vector<T> &X, const vector<T> &Y) : Poly(MultiTree(X).insert(X, Y)) {}
 
   private:
     static ll &fix(ll &x) { return x = (x % M + M) % M; }
@@ -224,16 +198,81 @@ class Poly {
         return qpow(x, m - 2, m);
     }
 
+    struct MultiTree {
+        template<typename T>
+        MultiTree(const vector<T> &X) { build(X); }
+
+        void init(szt N) {
+            n = N;
+            assign(n << 2, p, l, r);
+            l[1] = 0, r[1] = N - 1;
+            o = {1};
+        }
+
+        void add(szt u, szt L, szt R) {
+            o.push_back(u);
+            l[u] = L, r[u] = R;
+        }
+
+        template<typename T>
+        void build(const vector<T> &X) {
+            init(X.size());
+            for (szt i = 0; i < o.size(); i++) {
+                szt u = o[i];
+                if (l[u] == r[u]) continue;
+                szt mid = (l[u] + r[u]) >> 1;
+                add(ls(u), l[u], mid);
+                add(rs(u), mid + 1, r[u]);
+            }
+            for (szt i = o.size() - 1; ~i; i--) {
+                szt u = o[i];
+                if (l[u] == r[u]) p[u] = {(M - X[l[u]] % M) % M, 1};
+                else p[u] = p[ls(u)] * p[rs(u)];
+            }
+        }
+
+        szt ls(szt u) { return u << 1; }
+        szt rs(szt u) { return (u << 1) | 1; }
+
+        vll calculate(const Poly &P) const {
+            vector<Poly> q(n << 2);
+            vll res(n);
+            for (szt u : o) {
+                q[u] = ((u == 1 ? P : q[u >> 1]) / p[u]).second;
+                if (l[u] == r[u]) res[l[u]] = q[u][0];
+            }
+            return res;
+        }
+
+        template<typename T>
+        Poly insert(const vector<T> &X, const vector<T> &Y) {
+            vll Z = (*p[1]).calculate(X);
+            vll w(n);
+            vector<Poly> res(n << 2);
+            for (szt i = 0; i < n; i++) {
+                w[i] = Y[i] * inv(Z[i]);
+            }
+            for (szt i = o.size() - 1; ~i; i--) {
+                szt u = o[i];
+                if (l[u] == r[u]) res[u] = {w[l[u]]};
+                else res[u] = res[ls(u)] * p[rs(u)] + res[rs(u)] * p[ls(u)];
+            }
+            return res[1];
+        }
+
+        szt n;
+        vector<Poly> p;
+        vst o, l, r;
+    };
+    
+
     vll a;
 };
 
 int main() {
-    szt n, m;
-    cin >> n >> m;
-    Poly a(n + 1);
-    cin >> a;
-    vll X(m);
-    cin >> X;
-    vll res = a.calculate(X);
-    for (auto &x : res) cout << x << "\n";
+    szt n;
+    cin >> n;
+    vll X(n), Y(n);
+    for (szt i = 0; i < n; i++) cin >> X[i] >> Y[i];
+    cout << Poly(X, Y);
 }
