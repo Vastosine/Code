@@ -1,4 +1,4 @@
-#include "linear_sieve.cpp"
+#include "sieve.cpp"
 
 template<typename F>
 ll sqrtDecomposition(szt n, F &&S, bool up = false) {
