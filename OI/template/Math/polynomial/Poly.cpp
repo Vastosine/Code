@@ -48,26 +48,26 @@ class Poly {
     Poly fullQpow(ll n) const { assert(n >= 0); return Qpow(n, INF); }
 
     Poly Qpow(const string &s) const {
-        szt n = 0, m = 0, k = 0;
+        szt n = 0, m = 0, k = 0, N = a.size();
         for (int c : s) {
             n = (n * 10 + c - '0') % M;
             k = (k * 10 + c - '0') % (M - 1);
-            m = max({m, m * 10 + c - '0', a.size()});
+            m = min(N, max(m, m * 10 + c - '0'));
         }
-        if (!n) return Poly{1}.resize(a.size());
+        if (!m) return Poly{1}.resize(N);
         szt len = 0;
-        while (len < a.size() && !a[len]) len++;
+        while (len < N && !a[len]) len++;
         szt pos = len * m;
-        if (pos >= a.size()) return Poly{1}.resize(a.size());
-        Poly p(a.size() - len * m);
+        if (pos >= N) return Poly(N);
+        Poly p(N - len * m);
         ll C = a[len], iC = inv(C);
         for (szt i = 0; i < p.size(); i++) {
-            p[i] = a[i] * iC % M;
+            p[i] = a[i + len] * iC % M;
         }
-        p = p.Qpow(n);
-        Poly res(a.size());
-        for (szt i = pos; i < a.size(); i++) res[i] = p[i - pos];
-        return res * Qpow(C, k);
+        p = p.Qpow(n).resize(p.size());
+        Poly res(N);
+        for (szt i = pos; i < N; i++) res[i] = p[i - pos];
+        return res * qpow(C, k);
     }
 
     // n >= 0 : not cut
@@ -293,11 +293,8 @@ class Poly {
     vll a;
 };
 
-int main() {
-    szt n;
-    string s;
-    cin >> n >> s;
-    Poly a(n);
-    cin >> a;
-    cout << a.Qpow(s);
+int main() {    
+    Poly f{1, 3, 10, 35}, g{3, 1, 2};
+    cout << f << "\n";
+    cout << (Poly{1} - g * Poly{0, 1}).Inv() << "\n";
 }
