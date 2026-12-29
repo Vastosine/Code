@@ -17,9 +17,9 @@ namespace Test {
 #define luogu(x) XSTR(D:/code/OI/problems/x.cpp)
 #define CF(x) XSTR(D:/code/OI/problems/x.cpp)
 #define CFContest(x, y) XSTR(D:/code/OI/contests/CF/x/x##y.cpp)
-#include "D:\code\OI\template\Math\NumberTheory\sqrtDecomposition.cpp"
+// #include "D:\code\OI\template\Math\NumberTheory\sqrtDecomposition.cpp"
 // #include luogu(P1272)
-// #include CFContest(2297, D1)
+#include CFContest(2301, E)
 #undef XSTR
 #undef luogu
 #undef CF
@@ -48,7 +48,7 @@ bool solve(szt seed) {
 const szt M = 1e9 + 7;
 
 int main() {
-    szt T = 500;
+    szt T = 5000;
     szt seed = time(0);
     for (szt i = 0; i < T; i++) {
         szt cur = i * M + seed;
