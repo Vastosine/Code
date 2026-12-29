@@ -20,17 +20,74 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
+vst &getBasis(vst &p, const vst &a, bool reduce = 0) {
+    for (szt x : a) {
+        for (szt i = p.size() - 1; ~i; i--) {
+            if (!((x >> i) & 1)) continue;
+            if (!p[i]) {
+                p[i] = x;
+                break;
+            }
+            else x ^= p[i];
+        }
+    }
+    if (reduce) for (szt i = 0; i < p.size(); i++) {
+        for (szt j = i + 1; j < p.size(); j++) {
+            if ((p[j] >> i) & 1) p[j] ^= p[i];
+        }
+    }
+    return p;
+}
+
+vst getBasis(const vst &a, szt width = 64, bool reduce = 0) {
+    vst p(width);
+    return getBasis(p, a, reduce);
+}
+
+void mergeBasis(vst &p, const vst &q) {
+    getBasis(p, q);
+}
+
 auto Main(int = 0) {
+    szt n;
+    cin >> n;
+    vst a(n);
+    cin >> a;
+    vst lg(n + 1);
+    for (szt i = 2; i <= n; i++) lg[i] = lg[i >> 1] + 1;
+    szt D = lg[n];
+    vector<vector<vst>> f(n, vector<vst>(D + 1));
+    for (szt i = 0; i < n; i++) f[i][0] = getBasis({a[i]}, 20);
+    for (szt d = 0; d < D; d++) {
+        for (szt i = 0; i < n; i++) {
+            f[i][d + 1] = f[i][d];
+            if (szt p = i + (1 << d); p < n) mergeBasis(f[i][d + 1], f[p][d]);
+        }
+    }
+    szt q;
+    cin >> q;
+    while (q--) {
+        szt l, r;
+        cin >> l >> r;
+        l--;
+        r--;
+        szt d = lg[r - l + 1], t = 1 << d;
+        auto res = f[l][d];
+        mergeBasis(res, f[r - t + 1][d]);
+        szt ans = 0;
+        for (szt i = res.size() - 1; ~i; i--) ans = max(ans, ans ^ res[i]);
+        cout << ans << "\n";
+    }
     return 0;
 }
 
 int main() {
     ios::sync_with_stdio(0), cin.tie(0), cout.tie(0);
     const string OUT[2] = {"NO", "YES"}; init(); int C = 1;
-    cin >> C;
+    // cin >> C;
     for (int c = 0; c < C; c++) {
         [[maybe_unused]] auto ans = Main(c);
-        cout << ans << "\n";
+        // cout << ans << "\n";
         // cout << OUT[ans] << "\n";
         // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
     }
