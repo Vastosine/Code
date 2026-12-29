@@ -20,28 +20,35 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
+vst getBasis(const vst &a, bool reduce = 0, szt width = 64) {
+    vst p(width);
+    for (szt x : a) {
+        for (szt i = width - 1; ~i; i--) {
+            if (!((x >> i) & 1)) continue;
+            if (!p[i]) {
+                p[i] = x;
+                break;
+            }
+            else x ^= p[i];
+        }
+    }
+    if (reduce) for (szt i = 0; i < p.size(); i++) {
+        for (szt j = i + 1; j < p.size(); j++) {
+            if ((p[j] >> i) & 1) p[j] ^= p[i];
+        }
+    }
+    return p;
+}
+
 auto Main(int = 0) {
     szt n;
     cin >> n;
     vst a(n);
     cin >> a;
-    for (szt i = 0, cur = 50; i < n; i++) {
-        auto find = [&] (szt cur) {
-            for (szt j = i; j < n; j++) {
-                if (a[j] & (1ll << cur)) return j;
-            }
-            return n;
-        };
-        szt t;
-        while (~cur && (t = find(cur)) == n) cur--;
-        if (!~cur) break;
-        swap(a[i], a[t]);
-        for (szt j = 0; j < n; j++) {
-            if (i != j && a[j] & (1ll << cur)) a[j] ^= a[i];
-        }
-    }
+    vst p = getBasis(a, 1, 50);
     szt ans = 0;
-    for (auto &x : a) ans ^= x;
+    // cerr << p;
+    for (szt i = 49; ~i; i--) ans ^= p[i];
     return ans;
 }
 
