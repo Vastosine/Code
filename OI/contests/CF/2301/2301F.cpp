@@ -20,8 +20,24 @@ template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<
 int popcnt(szt x) { return __builtin_popcountll(x); }
 void init() {}
 
+const ll M = 998244353;
+
 auto Main(int = 0) {
-    return 0;
+    szt n, k, m;
+    cin >> n >> k >> m;
+    szt st = 1;
+    for (szt i = 0; i < n; i++) (st *= m - i) %= M;
+    // cerr << st << "\n";
+    vector<vst> f(k + 1, vst(n + 1));
+    f[n][n] = st;
+    for (szt i = n; i <= k; i++) {
+        for (szt j = n; j; j--) {
+            (f[i][j - 1] += f[i][j]) %= M;
+            if (i < k) (f[i + 1][j] += f[i][j] * (m - j + 1)) %= M;
+        }
+    }
+    // cerr << f << "\n\n";
+    return f[k][0];
 }
 
 int main() {

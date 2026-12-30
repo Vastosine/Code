@@ -4,7 +4,7 @@
 using namespace std;
 
 szt gen() {
-    szt n = rnd(3, 7), m = n - 1;
+    szt n = rnd(3, 15), m = n - 1;
     cout << vst{n, m} << "\n" << rndArray(n, 1, 10) << "\n";
     GenTree(n).print();
     // set<pst> e;
@@ -20,7 +20,7 @@ szt gen() {
 
 int main() {
     open(IN_IN, 1);
-    szt T = 1;
+    szt T = 100;
     cout << T << "\n";
     while (T--) {
         szt c = gen();

@@ -29,7 +29,7 @@ auto Main(int = 0) {
     vb vis;
     assign(n + 1, a, e, vis);
     szt mx = 0;
-    priority_queue<pst> q;
+    priority_queue<pll> q;
     for (szt i = 1; i <= n; i++) cin >> a[i], Max(mx, a[i]);
     for (szt i = 1; i <= n; i++) if (a[i] == mx) q.push({0, i}), f[i] = 0;
     while (m--) {

@@ -48,7 +48,7 @@ bool solve(szt seed) {
 const szt M = 1e9 + 7;
 
 int main() {
-    szt T = 5000;
+    szt T = 50;
     szt seed = time(0);
     for (szt i = 0; i < T; i++) {
         szt cur = i * M + seed;

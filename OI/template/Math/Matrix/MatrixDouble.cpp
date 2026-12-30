@@ -29,7 +29,7 @@ class Matrix {
         Matrix ans(n, matrix.m);
         for (szt i = 0; i < n; i++) {
             for (szt j = 0; j < matrix.m; j++) {
-                __int128 res = 0;
+                vt res = 0;
                 for (szt k = 0; k < m; k++) {
                     res += a[i][k] * matrix[k][j];
                 }
@@ -106,7 +106,7 @@ class Matrix {
 
     // mode = 0 : A | B
     // mode = 1 : (A^T | B^T)^T
-    Matrix merge(const Matrix &p, bool mode = false) const {\
+    Matrix merge(const Matrix &p, bool mode = false) const {
         Matrix res = *this;
         return res.mergeSelf(p, mode);
     }
@@ -133,9 +133,11 @@ class Matrix {
     Matrix operator!() const { return transposition(); }
 
     pst Gauss() {
-        auto findNonZero = [&] (szt col, szt row) {
-            while (row < n && !a[row][col]) row++;
-            return row;
+        auto findMax = [&] (szt col, szt row) {
+            szt res = row;
+            for (szt i = row + 1; i < n; i++) if (abs(a[i][col]) > abs(a[res][col])) res = i;
+            if (abs(a[res][col]) < 1e-12) return n;
+            return res;
         };
         auto mul = [&] (szt row, vt x) {
             for (szt i = 0; i < m; i++) (a[row][i] *= x);
@@ -145,8 +147,8 @@ class Matrix {
         };
         szt row, col;
         for (row = 0, col = 0; row < n; row++, col++) {
-            szt x;
-            while (col < m && (x = findNonZero(col, row)) == n) col++;
+            szt x = row;
+            while (col < m && (x = findMax(col, row)) == n) col++;
             if (col == m) break;
             if (x != row) swap(a[x], a[row]);
             mul(row, 1 / a[row][col]);
@@ -156,6 +158,27 @@ class Matrix {
         }
         return {row, col};
     }
+
+    Matrix &TridiagonalGauss() {
+        auto mul = [&] (szt row, vt x) {
+            for (szt i = 0; i < 2 && i + row < n; i++) (a[row][i + row] *= x);
+            a[row][n] *= x;
+        };
+        auto add = [&] (szt row, szt ar, vt scale = 1) {
+            for (szt i = 0; i < 2 && i + ar < n; i++) (a[row][i + ar] += a[ar][i + ar] * scale);
+            a[row][n] += a[ar][n] * scale;
+        };
+        szt row, col;
+        for (row = 0, col = 0; row < n; row++, col++) {
+            mul(row, 1 / a[row][col]);
+            if (row + 1 < n) add(row + 1, row, -a[row + 1][col]);
+        }
+        for (szt i = n - 1; i; i--) {
+            a[i - 1][n] -= a[i - 1][i] * a[i][n];
+            a[i - 1][i] = 0;
+        }
+        return *this;
+    } 
 
     bool operator<=>(const Matrix &p) const = default;
   private:
@@ -168,25 +191,7 @@ bool isZero(double x) { return abs(x) < 1e-5; }
 int main() {
     szt n;
     cin >> n;
-    Matrix a(n, n + 1);
+    Matrix a(n);
     cin >> a;
-    auto [r, c] = a.Gauss();
-    // assert(res * a == Matrix::identity(n));
-    if (r == n && c == n) {
-        for (szt i = 0; i < n; i++) {
-            cout << "x" << i + 1 << "=" << a[i][n] << "\n";
-        }
-    } else {
-        for (szt i = 0; i < n; i++) {
-            bool p = 1;
-            for (szt j = 0; j < n; j++) {
-                if (!isZero(a[i][j])) p = 0;
-            }
-            if (!isZero(a[i][n]) && p) {
-                cout << "-1\n";
-                return 0;
-            }
-        }
-        cout << "0\n";
-    }
+    cout << a.inv().second * Matrix(vd(n, 1), 1);
 }
