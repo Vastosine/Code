@@ -1,4 +1,5 @@
 #include "NTT.cpp"
+#include <cassert>
 
 class Poly {
   public:
@@ -200,12 +201,6 @@ class Poly {
     template<typename T>
     Poly(const vector<T> &X, const vector<T> &Y) : Poly(MultiTree(X).insert(Y)) {}
 
-  private:
-    static ll &fix(ll &x) { return x = (x % M + M) % M; }
-    void clean() { while (!a.empty() && !a.back()) a.pop_back(); }
-
-    void Fix() { for (auto &x : a) fix(x); }
-
     static ll qpow(ll x, ll n, ll m = M) {
         x = (x % m + m) % m;
         ll res = 1;
@@ -220,6 +215,12 @@ class Poly {
     static ll inv(ll x, ll m = M) {
         return qpow(x, m - 2, m);
     }
+
+  private:
+    static ll &fix(ll &x) { return x = (x % M + M) % M; }
+    void clean() { while (!a.empty() && !a.back()) a.pop_back(); }
+
+    void Fix() { for (auto &x : a) fix(x); }
 
     struct MultiTree {
         template<typename T>
@@ -293,8 +294,32 @@ class Poly {
     vll a;
 };
 
+ll BostanMori(Poly P, Poly Q, szt n) {
+    assert(Q.size() && Q[0]);
+    if (!P.size()) return 0;
+    while (n) {
+        Poly negQ = Q;
+        for (szt i = 1; i < Q.size(); i += 2) negQ[i] = (M - negQ[i]) % M;
+
+        Poly S = P * negQ, T = Q * negQ;
+        vll np, nq;
+        for (szt i = (n & 1); i < S.size(); i += 2) np.push_back(S[i]);
+        for (szt i = 0; i < T.size(); i += 2) nq.push_back(T[i]);
+        P = np, Q = nq;
+        n >>= 1;
+        if (!P.size()) return 0;
+    }
+    return (P[0] * Poly::inv(Q[0]) % M + M) % M;
+}
+
 int main() {    
-    Poly f{1, 3, 10, 35}, g{3, 1, 2};
-    cout << f << "\n";
-    cout << (Poly{1} - g * Poly{0, 1}).Inv() << "\n";
+    szt n, m, t;
+    cin >> n >> m >> t;
+    Poly p(n), q(m);
+    cin >> p >> q;
+    while (t--) {
+        szt x;
+        cin >> x;
+        cout << BostanMori(p, q, x) << "\n";
+    }
 }
