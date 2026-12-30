@@ -1,6 +1,8 @@
 // Problem : A. LRU https://codeforces.com/gym/745253/problem/A
 // Time    : 2026-12-30 19:56:34
 #include <algorithm>
+#include <ctime>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -28,25 +30,16 @@ auto Main(int = 0) {
     szt N = 1 << n;
     vd p(n);
     cin >> p;
-    vector<vd> ini(n, vd(N));
-    vector<vector<vd>> f(2, ini);
-    for (szt i = 0; i < n; i++) f[0][i][0] = p[i];
-    for (szt i = 0; i < 10000; i++) {
-        szt cur = i & 1;
-        f[!cur] = ini;
+    vd f(N), s(N), res(n);
+    f[0] = 1;
+    for (szt i = 0; i < N; i++) if (popcnt(i) <= k) {
         for (szt j = 0; j < n; j++) {
-            for (szt mask = 0; mask < N; mask++) {
-                for (szt x = 0; x < n; x++) {
-                    f[!cur][j][x == j ? 0 : mask | (1 << x)] += f[cur][j][mask] * p[x];
-                }
-                f[!cur][j][0] = p[j];
+            if ((i >> j) & 1) {
+                if (popcnt(i) == k) res[j] += f[i];
+                continue;
             }
-        }
-    }
-    vd res(n);
-    for (szt i = 0; i < n; i++) {
-        for (szt j = 0; j < N; j++) {
-            if (popcnt(j) < k) res[i] += f[0][i][j];
+            f[i & (1 << j)] += p[j] / (1 - s[i]);
+            if (!s[j]) s[j] = s[i] + p[j];
         }
     }
     return res;
@@ -58,7 +51,7 @@ int main() {
     // cin >> C;
     for (int c = 0; c < C; c++) {
         [[maybe_unused]] auto ans = Main(c);
-        cout << ans << "\n";
+        cout << fixed << setprecision(10) << ans << "\n";
         // cout << OUT[ans] << "\n";
         // ans.empty() ? cout << OUT[0] << "\n" : cout << OUT[1] << "\n" << ans << "\n";
     }
