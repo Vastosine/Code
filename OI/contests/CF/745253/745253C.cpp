@@ -18,7 +18,6 @@ template<typename T> void Reverse(T &&a) { reverse(a.begin(), a.end()); }
 template<typename... Args> void assign(szt n, vector<Args> &...args) { (..., args.assign(n, {})); }
 template<typename T> T Max(T &x, const T &y) { return x = max(x, y); } template<typename T> T Min(T &x, const T &y) { return x = min(x, y); }
 int popcnt(szt x) { return __builtin_popcountll(x); }
-void init() {}
 
 const ll M = (1 << 23) * 7 * 17 + 1;
 // const ll M = 1e9 + 7;
@@ -39,32 +38,52 @@ ll inv(ll x, ll m = M) {
     return qpow(x, m - 2, m);
 }
 
+vll F;
+ll Cmod = M;
+void initCnk(ll m = M) {
+    Cmod = m;
+    ll n = 1e6;
+    F.assign(n + 1, 1);
+    for (ll i = 1; i <= n; i++) F[i] = F[i - 1] * i % Cmod;
+}
+
+ll Cnk(ll n, ll k, ll m = Cmod) {
+    if (m != Cmod) initCnk(m);
+    if (k < 0 || k > n) return 0;
+    return F[n] * inv(F[k] * F[n - k] % m, m) % m;
+}
+void init() {
+    initCnk();
+}
+
 auto Main(int = 0) {
     szt n, q;
     cin >> n >> q;
     szt p = inv(10000) * q % M;
-    vector<vst> f(n + 1, vst(n * 2 + 5));
-    f[0][0] = 1;
-    vst X = {(M + 1 - p) % M, p};
+    vector<vst> f(n + 2, vst(n + 2)), g(n + 2, vst(n + 2));
+    f[0].assign(n + 2, 1);
+    vector<vst> C(n + 1, vst(n + 1));
+    for (szt i = 0; i <= n; i++) {
+        for (szt j = 0; j <= n; j++) {
+            C[i][j] = Cnk(i, j);
+        }
+    }
     for (szt i = 0; i < n; i++) {
-        for (szt j = 0; j < i * 2 + 1; j++) {
-            szt t = j * inv(2 * i + 1) % M;
-            vst Y = {(M + 1 - t) % M, t};
-            for (int x : {0, 1}) {
-                for (int y : {0, 1}) {
-                    if (!x && !y) continue;
-                    int d = x * 2 - 1 + y;
-                    if ((int) j + d >= 0) (f[i + 1][j + d] += f[i][j] * X[x] % M * Y[y] % M) %= M;
-                }
+        for (szt j = 0; j <= n; j++) {
+            for (szt x = 0; x <= i; x++) {
+                (g[i][j] += f[x][j] * f[i - x][j] % M * C[i][x]) %= M;
+            }
+            for (szt z = 0; z <= i; z++) {
+                (f[i + 1][j] += g[i - z][j] * C[i][z] % M * (
+                    p * f[z][j + 1] % M + (j ? (M + 1 - p) * f[z][j - 1] : 0) % M
+                ) % M) %= M;
             }
         }
     }
-    cerr << f << "\n";
-    szt ans = 0;
-    for (auto &i : f[n]) {
-        (ans += i) %= M;
-    }
-    return ans;
+    // cerr << f << "\n";
+    szt Q = 1;
+    for (szt i = 0; i < n; i++) (Q *= (2 * i + 1)) %= M;
+    return f[n][0] * inv(Q) % M;
 }
 
 int main() {

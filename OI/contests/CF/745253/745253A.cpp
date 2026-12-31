@@ -31,6 +31,14 @@ auto Main(int = 0) {
     vd p(n);
     cin >> p;
     vd f(N), s(N), res(n);
+    szt cnt = 0;
+    for (auto i : p) if (i > 1e-6) cnt++;
+    if (cnt <= k) {
+        for (szt i = 0; i < n; i++) {
+            if (p[i] > 1e-6) res[i] = 1;
+        }
+        return res;
+    }
     f[0] = 1;
     for (szt i = 0; i < N; i++) if (popcnt(i) <= k) {
         for (szt j = 0; j < n; j++) {
@@ -38,8 +46,8 @@ auto Main(int = 0) {
                 if (popcnt(i) == k) res[j] += f[i];
                 continue;
             }
-            f[i & (1 << j)] += p[j] / (1 - s[i]);
-            if (!s[j]) s[j] = s[i] + p[j];
+            f[i | (1 << j)] += f[i] * p[j] / (1 - s[i]);
+            if (!s[i | (1 << j)]) s[i | (1 << j)] = s[i] + p[j];
         }
     }
     return res;
