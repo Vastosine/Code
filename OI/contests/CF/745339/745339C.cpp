@@ -98,12 +98,12 @@ auto Main(int = 0) {
     for (auto &[l, r] : a) {
         (Q *= r - l + 1) %= M;
     }
-    a.push_back({0, 0});
+    a.push_back({a.back().first, a.back().first});
     Reverse(a);
-    for (szt i = 1; i < n; i++) {
+    for (szt i = 1; i <= n; i++) {
         Max(a[i].first, a[i - 1].first);
     }
-    for (szt i = n - 1; i; i--) {
+    for (szt i = n; i; i--) {
         Min(a[i - 1].second, a[i - 1].second);
     }
     // a.push_back(a[n - 1]);
