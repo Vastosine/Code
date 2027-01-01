@@ -24,8 +24,8 @@
                 "-Wall",
                 "-Wextra",
                 // "-Wconversion",
-                // "-D_GLIBCXX_DEBUG",
-                // "-pthread",
+                "-D_GLIBCXX_DEBUG",
+                "-pthread",
                 // "-v",
                 "-std=c++20",
                 "-ftemplate-depth=1000000"
