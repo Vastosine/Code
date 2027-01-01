@@ -1,6 +1,7 @@
 // Problem : C. Good Contest https://codeforces.com/gym/745339/problem/C
 // Time    : 2026-12-31 12:27:49
 #include <algorithm>
+#include <cassert>
 #include <iostream>
 #include <map>
 #include <string>
@@ -62,54 +63,37 @@ ll Cnk(ll n, ll k, ll m = Cmod) {
     return F[n] * inv(F[k] * F[n - k] % m, m) % m;
 }
 
-szt n;
-vector<pst> a;
-vector<map<szt, szt>> dp;
-
-bool in(const pst &p, szt x) { return x <= p.second && x >= p.first; }
-
-szt f(szt x, szt y) {
-    if (auto it = dp[x].find(y); it != dp[x].end()) return it->second;
-    if (!in(a[x], y)) {
-        if (y > a[x].second) y = a[x].second;
-        else return 0;
-    }
-    if (!x) return 1;
-    szt l = a[x].first - 1 + x, k = x;
-    while (k && y <= a[k].second) k--;
-    szt u = k + min(y, a[k].second + 1);
-    szt p = max(u, l);
-    if (p == x + y) p--;
-    szt res = 0;
-    for (szt i = min(x, p); ~i; i--) {
-        if (p <= i + y) (res += f(i, p - i) * Cnk(x - i + y - (p - i), x - i) % M) %= M;
-        if (i == k) break;
-    }
-    return dp[x][y] = res;
-}
-
 auto Main(int = 0) {
     initCnk();
+    szt n;
     cin >> n;
-    a.assign(n, {});
-    dp.assign(n + 1, {});
+    vector<pst> a(n);
     cin >> a;
-    szt Q = 1;
-    for (auto &[l, r] : a) {
-        (Q *= r - l + 1) %= M;
-    }
-    a.push_back({a.back().first, a.back().first});
     Reverse(a);
-    for (szt i = 1; i <= n; i++) {
-        Max(a[i].first, a[i - 1].first);
+    szt Q = 1;
+    vst lst;
+    for (auto &[l, r] : a) {
+        r++;
+        (Q *= r - l) %= M;
+        lst.push_back(l);
+        lst.push_back(r);
     }
-    for (szt i = n; i; i--) {
-        Min(a[i - 1].second, a[i - 1].second);
+    Unique(lst);
+    vst f(n + 1);
+    f[0] = 1;
+    auto in = [&] (szt i, szt j) {
+        auto &[l, r] = a[i];
+        return lst[j] >= l && lst[j + 1] <= r;
+    };
+    for (szt i = 0; i + 1 < lst.size(); i++) {
+        szt len = lst[i + 1] - lst[i];
+        for (szt j = n; ~j; j--) if (f[j]) {
+            for (szt s = 1; s + j <= n && in(s + j - 1, i); s++) {
+                (f[s + j] += f[j] * Cnk(len + s - 1, s) % M) %= M;
+            }
+        }
     }
-    // a.push_back(a[n - 1]);
-    szt ans = f(n, a[n].second);
-    // cerr << ans << "\n";
-    return ans * inv(Q) % M;
+    return f[n] * inv(Q) % M;
 }
 
 int main() {
