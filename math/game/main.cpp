@@ -42,7 +42,15 @@ auto Main(int = 0) {
     szt tries = 0;
     while (true) {
         cout << "Please input you guess (a permutation 1 to " << n << ") (type -1 to exit this game):\n";
-        cin >> res;
+        bool exit = 0;
+        for (auto &x : res) {
+            cin >> x;
+            if (x < 0) {
+                exit = 1;
+                break;
+            }
+        }
+        if (exit) break;
         auto check = [&] () {
             int cnt = 0;
             auto tmp = res;
