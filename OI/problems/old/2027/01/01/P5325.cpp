@@ -23,7 +23,7 @@ void init() {}
 
 const ll M = 1e9 + 7;
 
-vi lp, primes;
+vst lp, primes;
 void sieve(szt n) {
     assign(n + 1, lp);
     primes.clear();
